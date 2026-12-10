@@ -155,8 +155,8 @@ def fig3_throughput(e1):
         xs, m, h, _ = g[pol]
         line_with_band(ax, xs, m, h, pol, markevery=4)
         ends.append((pol, m[-1], xs[-1]))
-    finish(ax, "Number of cars", "Junction crossings per junction per tick",
-           "Flow rises, peaks, then collapses as the city fills")
+    finish(ax, "Number of cars", "Throughput (junction crossings per junction per tick)",
+           "Throughput rises, peaks, then falls as the city fills")
     ax.set_ylim(bottom=0)
     secax = ax.secondary_xaxis("top", functions=(lambda c: c / 261, lambda d: d * 261))
     secax.set_xlabel("Density (cars per road cell)", color=MUTED)
@@ -185,7 +185,7 @@ def fig4_gridlock(e1):
         ax.plot(xs, p, STYLE[pol], color=COLOR[pol], linewidth=2, marker=MARKER[pol],
                 markersize=5, markevery=4, label=LABEL[pol])
         table[pol] = dict(zip(xs, p))
-    finish(ax, "Number of cars", "Runs that gridlocked (%)",
+    finish(ax, "Number of cars", "Runs that reached gridlock (%)",
            "Gridlock appears suddenly past the tipping point")
     ax.set_ylim(-2, 102)
     ax.legend(loc="upper left")
@@ -201,8 +201,8 @@ def fig5_braking(e2):
         xs, m, h, _ = g[pol]
         line_with_band(ax, xs, m * 100, h * 100, pol)
         ends.append((pol, m[-1] * 100, xs[-1]))
-    finish(ax, "Random braking probability", "Mean speed (% of top speed)",
-           "More random braking lowers speed (80 cars)")
+    finish(ax, "Random braking probability", "Average speed (% of top speed)",
+           "More random braking lowers average speed (80 cars)")
     ax.legend(loc="upper right")
     save(fig, "fig5_speed_vs_random_braking.png")
     return g
@@ -218,8 +218,8 @@ def fig6_driver_mix(e3):
         line_with_band(a1, xs, m * 100, h * 100, pol)
         xs, m, h, _ = gd[pol]
         line_with_band(a2, xs, m, h, pol)
-    finish(a1, "Aggressive drivers (%)", "Mean speed (% of top speed)", "Speed")
-    finish(a2, "Aggressive drivers (%)", "Ticks stopped per crossing", "Delay (non-gridlocked runs)")
+    finish(a1, "Aggressive drivers (%)", "Average speed (% of top speed)", "Average speed")
+    finish(a2, "Aggressive drivers (%)", "Delay (ticks per crossing)", "Delay (runs without gridlock)")
     a1.legend(loc="best")
     fig.suptitle("Effect of driver mix (80 cars, no cautious drivers)", x=0.02, ha="left",
                  fontweight="bold", color=TEXT)
@@ -274,8 +274,8 @@ def fig8_delay_bars(e1, counts=(20, 40, 60, 80, 100)):
         ax.errorbar(x + (i - 1) * (width + 0.02), ms, yerr=hs, fmt="none", ecolor=TEXT,
                     elinewidth=1, capsize=3)
     ax.set_xticks(x, [str(c) for c in counts])
-    finish(ax, "Number of cars", "Ticks stopped per junction crossed",
-           "Smart lights cut delay in light traffic, not in heavy traffic")
+    finish(ax, "Number of cars", "Delay (ticks per crossing)",
+           "Sensor-based policies cut delay in light traffic, not in heavy traffic")
     ax.legend(loc="upper left")
     save(fig, "fig8_delay_by_policy.png")
     return res
