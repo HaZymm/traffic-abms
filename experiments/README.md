@@ -59,8 +59,9 @@ E4 columns (every 10 ticks): `avg-speed`, `pct-stopped`, `throughput`, `mean-que
 
 ## First results (5-run pilot sweep, for orientation only)
 
-- Throughput peaks at about 125 cars (density ≈ 0.3), then collapses. This is the **phase transition**.
-- Gridlock starts around 175–225 cars. At 200 cars, 4/5 fixed runs gridlocked vs 2/5 adaptive and 1/5 coordinated.
-- Coordinated control had the lowest delay at every density before gridlock.
-- At medium density (~75 cars), **fixed beat adaptive** on throughput. That is a counter-intuitive result worth explaining in the report (frequent switching wastes yellow time).
+- Throughput peaks at about 100 cars (density ≈ 0.24), then collapses. This is the **phase transition**.
+- In normal traffic (50–100 cars), adaptive and coordinated lights cut waiting per junction by about **40–45%** vs the fixed timer (e.g., 50 cars: 6.7–7.3 vs 12.5 ticks).
+- Near the tipping point the gap shrinks: at 150 cars all three are about equal.
+- Gridlock starts around 175–200 cars. At 175 cars, 1/5 coordinated runs froze vs 3/5 adaptive and 3/5 fixed. Past ~200 cars every method freezes.
+- So smart lights help a lot in normal traffic but cannot prevent gridlock once the roads have no free space. That is an important point for the governance discussion.
 - Removing cars after gridlock does **not** always clear it (hysteresis).

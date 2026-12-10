@@ -24,8 +24,8 @@ Traffic lights are the **governance mechanism**. We compare three control polici
 | Policy | Rule |
 |---|---|
 | `fixed` | Switch every `fixed-green-time` ticks (baseline) |
-| `adaptive` | Give green to the approach with the longer queue, within `smart-min-green` / `smart-max-green` |
-| `coordinated` | Adaptive, plus lights share queue information with neighbouring lights |
+| `adaptive` | Like a sensor-controlled light: stays green while cars keep arriving, switches when none are coming and someone waits (within `smart-min-green` / `smart-max-green`) |
+| `coordinated` | Adaptive, plus each light receives a message from the next light about how full the road ahead is, and never sends cars into a full road |
 
 ## How to run
 
@@ -33,7 +33,8 @@ Traffic lights are the **governance mechanism**. We compare three control polici
 2. Open `model/traffic.nlogox`.
 3. Set the sliders, press **setup**, then **go**.
 4. Change sliders, the `traffic-light-method` chooser and the intervention buttons **while it runs**.
-5. Experiments: see [`experiments/README.md`](experiments/README.md).
+5. To study it slowly: lower `animation-speed`, press **Follow one car** (the box on the right says what that driver is doing and why), and turn on `show-queue-numbers?`.
+6. Experiments: see [`experiments/README.md`](experiments/README.md).
 
 The model's **Info** tab explains every rule, slider and metric.
 

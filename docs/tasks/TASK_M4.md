@@ -84,7 +84,7 @@ For each phenomenon: **show** (chart) → **describe** (numbers with CI) → **e
 2. **Phase transition to gridlock:** free flow up to a critical density, then speed collapses sharply. Give the critical density value (e.g., "between 250 and 300 cars").
 3. **Spillback:** queues at one intersection grow back into the previous intersection, and congestion spreads through the network.
 4. **Non-linearity:** a small increase in cars near the tipping point causes a big drop in flow. This is not a linear relationship.
-5. **Counter-intuitive results** (if any appear): e.g., aggressive drivers making overall flow worse, or adaptive lights doing worse at some density. Explain them, because examiners like asking about these.
+5. **Counter-intuitive results** (if any appear): e.g., aggressive drivers making overall flow worse, or smart lights helping a lot in normal traffic but almost nothing near gridlock. Explain them, because examiners like asking about these.
 
 > Rubric warning: "Identifies macro-outcomes but fails to explain how micro-rules generated them" = only Developing. **Always link each pattern back to a specific agent rule.**
 

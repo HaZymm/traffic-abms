@@ -59,7 +59,7 @@ Our topic is **not one of the 3 listed challenges** (Microgrid, Epidemic, Flash 
 - **Local sensing:** count stopped cars on each approach within N patches.
 - **Policies (the governance mechanism — selected by a chooser):**
   1. **Fixed-time (baseline):** switch every `fixed-green-time` ticks, regardless of traffic.
-  2. **Adaptive / actuated (local):** give green to the approach with the longer queue, respecting `smart-min-green` and `smart-max-green`.
+  2. **Adaptive / actuated (local):** stay green while cars keep arriving (sensor on the last 3 cells), switch when none are coming and someone waits, respecting `smart-min-green` and `smart-max-green`.
   3. **Coordinated (communicating):** lights also read neighbour lights' queues (message passing between agents, links to Ch.5 Agent Communication / Ch.6 cooperation) to create a "green wave" and prevent spillback.
 
 ### 2.3 Emergent phenomena we expect to show

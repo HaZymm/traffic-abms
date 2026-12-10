@@ -38,7 +38,7 @@
 ### Sat 12 Dec — Lights, policies, metrics → Model v1
 - [ ] `setup-lights` + `update-lights` with `traffic-light-method` chooser:
   - `fixed`: switch every `fixed-green-time` ticks
-  - `adaptive`: green to the longer queue, within `smart-min-green` / `smart-max-green`
+  - `adaptive`: stays green while cars keep arriving, switches when none are coming (within `smart-min-green` / `smart-max-green`)
   - `coordinated` (if time allows): also reads neighbour lights' queues
 - [ ] `update-metrics` + reporters: `avg-speed`, `throughput`, `avg-wait`, `pct-stopped`, `max-queue`, `gridlocked?`
 - [ ] Plots: speed vs. time, queue vs. time, flow vs. density. Monitors for every metric.

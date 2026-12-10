@@ -79,8 +79,8 @@
 ### (d) Algorithmic Governance / Intervention Evaluation (2–3 pages) — **part of 10 marks (C4)**
 1. **Describe each policy** clearly:
    - **Fixed-time** (baseline): switches every `fixed-green-time` ticks, blind to traffic.
-   - **Adaptive (actuated):** each light senses queue lengths and gives green to the longer queue, within `smart-min-green` / `smart-max-green`.
-   - **Coordinated:** lights also share queue information with neighbour lights (agent communication, Ch. 5; cooperation, Ch. 6).
+   - **Adaptive (actuated):** like a real sensor-controlled light. It stays green while cars keep arriving on the last 3 cells before the junction, and switches when none are coming and someone waits on red ("gap-out"). Minimum green `smart-min-green`, maximum green `smart-max-green`.
+   - **Coordinated:** adaptive + each light receives an *inform* message from the next light saying how full the road ahead is (agent communication, Ch. 5; cooperation, Ch. 6). It won't give green to cars whose road ahead is full, and lets the other side go if its own exit is full.
 2. **Compare results** using M4's charts: average wait, throughput, average speed, gridlock threshold for each policy (with CIs).
 3. **Key question:** does adaptive control **delay the tipping point** (the car density at which gridlock starts)? By how much?
 4. **When does governance fail?** At very high density, every policy probably gridlocks. Explain why (no space to clear queues = spillback).
@@ -103,14 +103,14 @@ Learn these procedures: `setup-lights`, `update-lights` (and the helper procedur
 **Practise these live tweaks:**
 1. Change `fixed-green-time` / `smart-min-green` / `smart-max-green` defaults.
 2. Switch `traffic-light-method` while the model is running and explain what changes.
-3. Make adaptive lights count **all** cars on the incoming road, not just stopped ones (`sense-queues`).
+3. Change how many cells the smart lights watch (`detector-length` in `set-constants`).
 4. Change the yellow phase length (`yellow-time` in `set-constants`).
-5. Make adaptive lights switch only when one queue is X cars longer than the other.
+5. Change when coordinated lights treat a road as full (`exit-capacity` in `set-constants`).
 
 **Likely examiner questions (prepare answers):**
 - "Show me where the light decides to switch." → point to the line in `update-lights`.
 - "How does the light know the queue length? Is that realistic?" → local sensing, like an inductive loop sensor at real junctions.
-- "Why does adaptive sometimes perform worse than fixed?" → e.g., too-frequent switching wastes time; starvation of one direction.
+- "Why do smart lights help less near gridlock?" → when every road is full, there is no free space to send cars into; switching cannot create space.
 - "What happens at extreme density?" → gridlock for all policies; governance can delay but not prevent it.
 - "Why update lights before cars in each tick?"
 
