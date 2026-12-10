@@ -7,8 +7,8 @@ All experiments are saved inside `model/traffic.nlogox`. Every condition is repe
 | Experiment | Runs | Who | Output file |
 |---|---|---|---|
 | `E1_density_x_policy` | 30 densities × 3 policies × 50 = **4,500** | Leader | `data/E1_density_x_policy.csv` |
-| `E2_slowdown_x_policy` | 6 `p-slowdown` × 3 policies × 50 = **900** | M2 | `data/E2_slowdown_x_policy.csv` |
-| `E3_driver_mix_x_policy` | 5 `pct-aggressive` × 3 policies × 50 = **750** | M3 | `data/E3_driver_mix_x_policy.csv` |
+| `E2_slowdown_x_policy` | 6 `random-braking` × 3 policies × 50 = **900** | M2 | `data/E2_slowdown_x_policy.csv` |
+| `E3_driver_mix_x_policy` | 5 `percent-aggressive` × 3 policies × 50 = **750** | M3 | `data/E3_driver_mix_x_policy.csv` |
 | `E4_timeseries_by_policy` | 3 policies × 50 = **150** (metrics every 10 ticks) | M4 | `data/E4_timeseries_by_policy.csv` |
 | `TEST_quick` | 12 (smoke test, 400 ticks) | anyone | not committed |
 
@@ -16,7 +16,7 @@ Rough run times on the Leader's laptop (6 threads): 180 runs ≈ 35 s, so E1 tak
 
 ## Fixed settings (unless the experiment varies them)
 
-`grid-size` 5 · `block-length` 9 · `num-cars` 200 (E2, E3: 150 · E4: 175) · `p-slowdown` 0.1 · `pct-aggressive` 20 · `pct-cautious` 20 (E3: 0) · `cycle-length` 30 · `min-green` 10 · `max-green` 60 · `use-seed?` off
+`city-size` 5 · `road-length` 9 · `number-of-cars` 200 (E2, E3: 150 · E4: 175) · `random-braking` 0.1 · `percent-aggressive` 20 · `percent-cautious` 20 (E3: 0) · `fixed-green-time` 30 · `smart-min-green` 10 · `smart-max-green` 60 · `same-run-again?` off
 
 ## How to run (NetLogo app)
 

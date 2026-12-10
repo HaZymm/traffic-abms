@@ -34,7 +34,7 @@ Our topic is **not one of the 3 listed challenges** (Microgrid, Epidemic, Flash 
 ## 2. Model design (draft)
 
 ### 2.1 Environment / spatial topology
-- Grid road network: `grid-size` × `grid-size` blocks (default 5×5), each block `block-length` patches (default 9).
+- Grid road network: `city-size` × `city-size` blocks (default 5×5), each block `road-length` patches (default 9).
 - Road patches vs. non-road patches; intersection patches hold a traffic light.
 - Lanes: horizontal roads (eastbound) and vertical roads (southbound); world wraps (torus) so cars circulate. *(Optional stretch: two-way roads.)*
 
@@ -51,15 +51,15 @@ Our topic is **not one of the 3 listed challenges** (Microgrid, Epidemic, Flash 
 - **State variables:** `speed`, `max-speed`, `accel`, `decel`, `safe-gap`, `wait-time`, `stopped?`, `trips-done`, `driver-type`
 - **Sense → Think → Act (each tick):**
   1. *Sense:* look ahead up to `vision` patches for the nearest car or a red/yellow light.
-  2. *Think:* if gap < `safe-gap` or light is red → brake; else → accelerate toward `max-speed`. With probability `p-slowdown`, randomly brake (Nagel–Schreckenberg rule → this is the stochastic update that creates **phantom jams**).
+  2. *Think:* if gap < `safe-gap` or light is red → brake; else → accelerate toward `max-speed`. With probability `random-braking`, randomly brake (Nagel–Schreckenberg rule → this is the stochastic update that creates **phantom jams**).
   3. *Act:* move forward by `speed`; update `wait-time` if stopped.
 
 **B. Traffic-light controllers** (breed `lights`, one per intersection)
-- **State:** `phase` (NS-green / EW-green), `timer`, `min-green`, `max-green`, `queue-ns`, `queue-ew`
+- **State:** `phase` (NS-green / EW-green), `timer`, `smart-min-green`, `smart-max-green`, `queue-ns`, `queue-ew`
 - **Local sensing:** count stopped cars on each approach within N patches.
 - **Policies (the governance mechanism — selected by a chooser):**
-  1. **Fixed-time (baseline):** switch every `cycle-length` ticks, regardless of traffic.
-  2. **Adaptive / actuated (local):** give green to the approach with the longer queue, respecting `min-green` and `max-green`.
+  1. **Fixed-time (baseline):** switch every `fixed-green-time` ticks, regardless of traffic.
+  2. **Adaptive / actuated (local):** give green to the approach with the longer queue, respecting `smart-min-green` and `smart-max-green`.
   3. **Coordinated (communicating):** lights also read neighbour lights' queues (message passing between agents, links to Ch.5 Agent Communication / Ch.6 cooperation) to create a "green wave" and prevent spillback.
 
 ### 2.3 Emergent phenomena we expect to show
@@ -73,8 +73,8 @@ Our topic is **not one of the 3 listed challenges** (Microgrid, Epidemic, Flash 
 - % cars stopped · Max / average queue length · Gridlock flag (e.g., > 90% stopped for 50 ticks)
 
 ### 2.5 Interface (needed for live demo)
-- Sliders: `num-cars`, `p-slowdown`, `pct-aggressive`, `pct-cautious`, `cycle-length`, `min-green`, `max-green`, grid size
-- Chooser: `control-policy` (fixed / adaptive / coordinated)
+- Sliders: `number-of-cars`, `random-braking`, `percent-aggressive`, `percent-cautious`, `fixed-green-time`, `smart-min-green`, `smart-max-green`, grid size
+- Chooser: `traffic-light-method` (fixed / adaptive / coordinated)
 - Buttons: `setup`, `go`, `step`, **runtime intervention buttons** ("rush hour +", "rush hour -", "cause incident (breakdown)", switch policy mid-run)
 - Plots: avg speed vs time, queue length vs time, flow vs density
 
@@ -84,9 +84,9 @@ Our topic is **not one of the 3 listed challenges** (Microgrid, Epidemic, Flash 
 
 | Experiment | Independent variables | Runs |
 |---|---|---|
-| **E1 — Density × Policy** (main) | `num-cars` = 10, 20, … 300 (30 levels) × `control-policy` (3) | 30 × 3 × **50** = 4,500 |
-| **E2 — Driver behaviour × Policy** | `p-slowdown` = 0, 0.1, … 0.5 (6) × `control-policy` (3), 150 cars | 6 × 3 × **50** = 900 |
-| **E3 — Driver mix × Policy** | `pct-aggressive` = 0, 20, … 80% × policy, 150 cars | 5 × 3 × **50** = 750 |
+| **E1 — Density × Policy** (main) | `number-of-cars` = 10, 20, … 300 (30 levels) × `traffic-light-method` (3) | 30 × 3 × **50** = 4,500 |
+| **E2 — Driver behaviour × Policy** | `random-braking` = 0, 0.1, … 0.5 (6) × `traffic-light-method` (3), 150 cars | 6 × 3 × **50** = 900 |
+| **E3 — Driver mix × Policy** | `percent-aggressive` = 0, 20, … 80% × policy, 150 cars | 5 × 3 × **50** = 750 |
 | **E4 — Time series** | 3 policies at 175 cars, metrics every 10 ticks | 3 × **50** = 150 |
 
 - Each run: e.g., 1,000 ticks, record metrics every tick (or final + averages after warm-up of 200 ticks).
@@ -133,7 +133,7 @@ The rubric checks two things that hurt a "one person codes" team:
 3. Each member runs part of the BehaviorSpace experiments on their own laptop, so they know how the experiments work.
 
 ### Planned code names (Leader confirms in the repo README once code exists)
-- Sliders/chooser: `num-cars`, `p-slowdown`, `pct-aggressive`, `pct-cautious`, `control-policy`, `cycle-length`, `min-green`, `max-green`
+- Sliders/chooser: `number-of-cars`, `random-braking`, `percent-aggressive`, `percent-cautious`, `traffic-light-method`, `fixed-green-time`, `smart-min-green`, `smart-max-green`
 - Breeds: `cars` (with `driver-type`), `lights`
 - Procedures: `setup` → `setup-roads`, `setup-lights`, `setup-cars` · `go` → `update-lights` → `move-cars` → `update-metrics` → `tick`
 

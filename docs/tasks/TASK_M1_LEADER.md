@@ -30,15 +30,15 @@
 
 ### Fri 11 Dec — Environment + cars
 - [ ] `setup-roads`: grid of roads and intersections (`road?`, `intersection?`, `direction` patch variables). Grid size from sliders.
-- [ ] `setup-cars`: place `num-cars` on road patches, no two on the same patch. Assign `driver-type` using `pct-aggressive` / `pct-cautious`.
-- [ ] `move-cars`: sense (car ahead, light ahead) → think (accelerate / brake / random slowdown with `p-slowdown`) → act (move, update `wait-time`).
-- [ ] Check: with lights off and `p-slowdown` > 0, **phantom jams** (stop-and-go waves) appear.
+- [ ] `setup-cars`: place `number-of-cars` on road patches, no two on the same patch. Assign `driver-type` using `percent-aggressive` / `percent-cautious`.
+- [ ] `move-cars`: sense (car ahead, light ahead) → think (accelerate / brake / random slowdown with `random-braking`) → act (move, update `wait-time`).
+- [ ] Check: with lights off and `random-braking` > 0, **phantom jams** (stop-and-go waves) appear.
 - [ ] Commit at least 3 times today with clear messages.
 
 ### Sat 12 Dec — Lights, policies, metrics → Model v1
-- [ ] `setup-lights` + `update-lights` with `control-policy` chooser:
-  - `fixed`: switch every `cycle-length` ticks
-  - `adaptive`: green to the longer queue, within `min-green` / `max-green`
+- [ ] `setup-lights` + `update-lights` with `traffic-light-method` chooser:
+  - `fixed`: switch every `fixed-green-time` ticks
+  - `adaptive`: green to the longer queue, within `smart-min-green` / `smart-max-green`
   - `coordinated` (if time allows): also reads neighbour lights' queues
 - [ ] `update-metrics` + reporters: `avg-speed`, `throughput`, `avg-wait`, `pct-stopped`, `max-queue`, `gridlocked?`
 - [ ] Plots: speed vs. time, queue vs. time, flow vs. density. Monitors for every metric.
@@ -47,9 +47,9 @@
 
 ### Sun 13 Dec — Experiments + teaching
 - [ ] BehaviorSpace experiments (saved inside the .nlogox):
-  - **E1:** `num-cars` 10→300 step 10 × `control-policy` × 50 repetitions (4,500 runs)
-  - **E2:** `p-slowdown` 0→0.5 step 0.1 × `control-policy` × 50 repetitions at 150 cars (900 runs)
-  - **E3:** `pct-aggressive` 0→80% × `control-policy` × 50 repetitions (750 runs)
+  - **E1:** `number-of-cars` 10→300 step 10 × `traffic-light-method` × 50 repetitions (4,500 runs)
+  - **E2:** `random-braking` 0→0.5 step 0.1 × `traffic-light-method` × 50 repetitions at 150 cars (900 runs)
+  - **E3:** `percent-aggressive` 0→80% × `traffic-light-method` × 50 repetitions (750 runs)
   - **E4:** time series, 3 policies × 50 repetitions at 175 cars (150 runs)
   - 1,000 ticks per run, 200-tick warm-up, table output.
 - [ ] Split the runs across the team's laptops: **Leader = E1, M2 = E2, M3 = E3, M4 = E4**. Each person commits their own CSVs to `data/` (see `experiments/README.md`).
@@ -58,7 +58,7 @@
 
 ### Mon 14 Dec — Polish + your report section
 - [ ] Fix bugs reported by the team. Add comments to every procedure (examiners read the code).
-- [ ] Error handling: e.g., stop with a message if `num-cars` > available road patches.
+- [ ] Error handling: e.g., stop with a message if `number-of-cars` > available road patches.
 - [ ] Update README: how to run, parameters, experiment list.
 - [ ] Write your report sections (see §3). Commit to `report/sections/`.
 - [ ] Check by 11:59 pm: every member's section draft is in the repo.
@@ -90,7 +90,7 @@
 
 1. Show the interface: sliders, chooser, monitors, plots.
 2. Open the Code tab: explain the breeds, state variables and **tick schedule** inside `go`.
-3. Explain how randomness works (`p-slowdown`, random placement, driver mix) and why we run 50 repetitions.
+3. Explain how randomness works (`random-braking`, random placement, driver mix) and why we run 50 repetitions.
 4. Show the GitHub commit history briefly.
 
 You are also the backup for any question another member gets stuck on, but **let them answer first**: the rubric penalises one person dominating.

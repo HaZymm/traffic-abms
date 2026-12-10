@@ -23,8 +23,8 @@ Traffic lights are the **governance mechanism**. We compare three control polici
 
 | Policy | Rule |
 |---|---|
-| `fixed` | Switch every `cycle-length` ticks (baseline) |
-| `adaptive` | Give green to the approach with the longer queue, within `min-green` / `max-green` |
+| `fixed` | Switch every `fixed-green-time` ticks (baseline) |
+| `adaptive` | Give green to the approach with the longer queue, within `smart-min-green` / `smart-max-green` |
 | `coordinated` | Adaptive, plus lights share queue information with neighbouring lights |
 
 ## How to run
@@ -32,7 +32,7 @@ Traffic lights are the **governance mechanism**. We compare three control polici
 1. Install **[NetLogo 7.0.4](https://ccl.northwestern.edu/netlogo/download.shtml)**.
 2. Open `model/traffic.nlogox`.
 3. Set the sliders, press **setup**, then **go**.
-4. Change sliders, the `control-policy` chooser and the intervention buttons **while it runs**.
+4. Change sliders, the `traffic-light-method` chooser and the intervention buttons **while it runs**.
 5. Experiments: see [`experiments/README.md`](experiments/README.md).
 
 The model's **Info** tab explains every rule, slider and metric.

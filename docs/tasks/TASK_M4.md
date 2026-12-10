@@ -61,11 +61,11 @@
 
 | Fig. | Chart | From | Notes |
 |---|---|---|---|
-| 1 | **Fundamental diagram**: flow (throughput) vs. density (`num-cars`), one line per policy, **95% CI band** | E1 | Shows the rise → peak → collapse = **phase transition** |
+| 1 | **Fundamental diagram**: flow (throughput) vs. density (`number-of-cars`), one line per policy, **95% CI band** | E1 | Shows the rise → peak → collapse = **phase transition** |
 | 2 | Average speed vs. density, per policy, with CI | E1 | Mark the **tipping point** density on the chart |
 | 3 | Average wait time vs. density, per policy, with CI | E1 | Governance comparison |
 | 4 | % of runs that ended in gridlock vs. density, per policy | E1 | Clearest tipping-point chart |
-| 5 | Average speed vs. `p-slowdown`, per policy, with CI | E2 | Phantom jams effect |
+| 5 | Average speed vs. `random-braking`, per policy, with CI | E2 | Phantom jams effect |
 | 6 | Time series of avg speed over ticks (mean of 50 runs ± CI band), one density, 3 policies | E1 time-series run | Shows the dynamics |
 | 7 | Bar chart: throughput / wait per policy at one chosen density, with error bars | E1 | Simple summary for slides |
 | 8 | Screenshot sequence: free flow → jam → gridlock (world view) | Model | Visual proof of emergence |
@@ -80,7 +80,7 @@
 
 ### (c) Emergent Phenomena Analysis (3–4 pages) — **part of 10 marks (C4) + 8 marks (C5)**
 For each phenomenon: **show** (chart) → **describe** (numbers with CI) → **explain micro → macro** (which agent rule caused it).
-1. **Phantom jams / stop-and-go waves:** caused by random braking (`p-slowdown`). One car brakes → the car behind brakes harder → the wave travels backwards. No light or accident needed.
+1. **Phantom jams / stop-and-go waves:** caused by random braking (`random-braking`). One car brakes → the car behind brakes harder → the wave travels backwards. No light or accident needed.
 2. **Phase transition to gridlock:** free flow up to a critical density, then speed collapses sharply. Give the critical density value (e.g., "between 250 and 300 cars").
 3. **Spillback:** queues at one intersection grow back into the previous intersection, and congestion spreads through the network.
 4. **Non-linearity:** a small increase in cars near the tipping point causes a big drop in flow. This is not a linear relationship.

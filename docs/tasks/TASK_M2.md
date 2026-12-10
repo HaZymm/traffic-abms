@@ -31,7 +31,7 @@
 - [ ] Draft **Introduction** + **Related Work**. Commit to `report/sections/01_intro_related_work.md`.
 
 ### Sat 12 Dec
-- [ ] Download **Model v1** (evening). Play with it: change `num-cars`, `p-slowdown`, driver mix. Take screenshots of phantom jams.
+- [ ] Download **Model v1** (evening). Play with it: change `number-of-cars`, `random-braking`, driver mix. Take screenshots of phantom jams.
 - [ ] Start **Section (a)** using the real variable names from the code.
 
 ### Sun 13 Dec
@@ -66,7 +66,7 @@ Problem → method (NetLogo ABMS, driver agents + light agents, BehaviorSpace �
 - Epstein's generative dictum: "If you didn't grow it, you didn't explain it".
 - Objectives (3–4 bullet points) and research questions, e.g.:
   - RQ1: At what car density does traffic switch from free flow to gridlock?
-  - RQ2: How does driver randomness (`p-slowdown`) create phantom jams?
+  - RQ2: How does driver randomness (`random-braking`) create phantom jams?
   - RQ3: Does adaptive / coordinated light control delay or prevent gridlock compared with fixed-time control?
 
 ### 2. Related Work (1–1.5 pages)
@@ -85,7 +85,7 @@ Use the **ODD protocol** structure (Overview, Design concepts, Details; Grimm et
 4. **Decision rules (micro-rules)** written as rules or pseudo-equations, for example:
    - if gap ahead < safe-gap **or** light ahead is red → `speed ← max(0, speed − decel)`
    - else → `speed ← min(max-speed, speed + accel)`
-   - with probability `p-slowdown` → `speed ← max(0, speed − decel)` (stochastic)
+   - with probability `random-braking` → `speed ← max(0, speed − decel)` (stochastic)
 5. **Sense → Think → Act** cycle diagram for a car (draw.io or PowerPoint).
 6. **Light agent decision logic** (short; M3 covers details in (d)).
 7. **Design concepts:** emergence, sensing, interaction, stochasticity, observation.
@@ -102,7 +102,7 @@ Learn these procedures: `setup-cars`, `move-cars` (and any helper it calls, e.g.
 **Practise these live tweaks** (open the Code tab, change, press Check, run):
 1. Make aggressive drivers' max speed higher or lower.
 2. Change the safe gap of cautious drivers.
-3. Set `p-slowdown` to 0 and show that phantom jams disappear.
+3. Set `random-braking` to 0 and show that phantom jams disappear.
 4. Change the colour of each driver type.
 5. Make cars count how many times they stopped (add a variable, increase it in `move-cars`).
 
@@ -118,7 +118,7 @@ Learn these procedures: `setup-cars`, `move-cars` (and any helper it calls, e.g.
 
 1. (30 s) Problem: congestion emerges from individual drivers, and our governance tool is the traffic light.
 2. (1 min) Car agent design: 3 driver types, sense-think-act. Show the `move-cars` code briefly.
-3. (1.5 min) **Live:** run with lights on fixed and low density → smooth flow. Increase `p-slowdown` → stop-and-go waves appear. Point at the speed plot.
+3. (1.5 min) **Live:** run with lights on fixed and low density → smooth flow. Increase `random-braking` → stop-and-go waves appear. Point at the speed plot.
 
 ---
 

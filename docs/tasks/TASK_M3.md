@@ -57,7 +57,7 @@
 ## 3. Your report sections
 
 ### (b) Environment & Spatial Topology Setup (1.5–2 pages)
-- World size, patch = road cell, how the road grid is built (`grid-size`, `block-length`).
+- World size, patch = road cell, how the road grid is built (`city-size`, `road-length`).
 - Road direction (eastbound / southbound), wrapping world (torus): why we use it (constant number of cars, no entry/exit effects).
 - Intersections and where lights sit; what a car "sees" (vision distance).
 - Time: 1 tick = one simulation step; what happens in each tick (get the order from the Leader).
@@ -67,9 +67,9 @@
 
 ### Experimental Design (1–1.5 pages)
 - Tool: NetLogo BehaviorSpace, table output, CSV.
-- **E1 — Density × Policy:** `num-cars` 10→300 step 10 × 3 policies × 50 runs = 4,500 runs.
-- **E2 — Driver randomness × Policy:** `p-slowdown` 0→0.5 step 0.1 × 3 policies × 50 runs at 150 cars = 900 runs.
-- **E3 — Driver mix × Policy:** `pct-aggressive` 0→80% × 3 policies × 50 runs at 150 cars = 750 runs.
+- **E1 — Density × Policy:** `number-of-cars` 10→300 step 10 × 3 policies × 50 runs = 4,500 runs.
+- **E2 — Driver randomness × Policy:** `random-braking` 0→0.5 step 0.1 × 3 policies × 50 runs at 150 cars = 900 runs.
+- **E3 — Driver mix × Policy:** `percent-aggressive` 0→80% × 3 policies × 50 runs at 150 cars = 750 runs.
 - **E4 — Time series:** 3 policies × 50 runs at 175 cars, metrics every 10 ticks = 150 runs.
 - Fixed parameters for each experiment (table).
 - Run length (1,000 ticks), warm-up (first 200 ticks ignored), metrics recorded.
@@ -78,8 +78,8 @@
 
 ### (d) Algorithmic Governance / Intervention Evaluation (2–3 pages) — **part of 10 marks (C4)**
 1. **Describe each policy** clearly:
-   - **Fixed-time** (baseline): switches every `cycle-length` ticks, blind to traffic.
-   - **Adaptive (actuated):** each light senses queue lengths and gives green to the longer queue, within `min-green` / `max-green`.
+   - **Fixed-time** (baseline): switches every `fixed-green-time` ticks, blind to traffic.
+   - **Adaptive (actuated):** each light senses queue lengths and gives green to the longer queue, within `smart-min-green` / `smart-max-green`.
    - **Coordinated:** lights also share queue information with neighbour lights (agent communication, Ch. 5; cooperation, Ch. 6).
 2. **Compare results** using M4's charts: average wait, throughput, average speed, gridlock threshold for each policy (with CIs).
 3. **Key question:** does adaptive control **delay the tipping point** (the car density at which gridlock starts)? By how much?
@@ -101,8 +101,8 @@
 Learn these procedures: `setup-lights`, `update-lights` (and the helper procedures for each policy and queue counting).
 
 **Practise these live tweaks:**
-1. Change `cycle-length` / `min-green` / `max-green` defaults.
-2. Switch `control-policy` while the model is running and explain what changes.
+1. Change `fixed-green-time` / `smart-min-green` / `smart-max-green` defaults.
+2. Switch `traffic-light-method` while the model is running and explain what changes.
 3. Make adaptive lights count **all** cars on the incoming road, not just stopped ones (`sense-queues`).
 4. Change the yellow phase length (`yellow-time` in `set-constants`).
 5. Make adaptive lights switch only when one queue is X cars longer than the other.
