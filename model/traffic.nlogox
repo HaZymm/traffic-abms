@@ -1,0 +1,1048 @@
+<?xml version="1.0" encoding="utf-8"?>
+<model version="NetLogo 7.0.4" snapToGrid="true">
+  <code><![CDATA[;; =====================================================================
+;;  TRAFFIC ABMS
+;;  Agent-Based Simulation of Emergent Traffic Congestion and
+;;  Adaptive Traffic Light Governance
+;;
+;;  ISP623 Autonomous Agents - Group Project
+;;  Platform: NetLogo 7.0
+;;
+;;  Agents
+;;    cars    : reactive driver agents (cautious / normal / aggressive)
+;;    lights  : traffic-light controller agents, one per intersection
+;;
+;;  Tick schedule (one tick = one simulation step, see GO)
+;;    1. update-lights    lights SENSE queues, (coordinated) INFORM
+;;                        neighbours, DECIDE and ACT (switch phase)
+;;    2. move-cars        every car runs SENSE -> THINK -> ACT, in a
+;;                        random order each tick (asynchronous update)
+;;    3. update-incidents broken-down cars recover after a while
+;;    4. update-metrics   macro-level measurements
+;;    5. tick             advance the clock, update plots
+;; =====================================================================
+
+globals [
+  ;; --- environment ---
+  world-size            ; side length of the square world, in patches
+  road-offset           ; position of a road inside each block
+  road-patches          ; agentset: every road patch
+  intersections         ; agentset: every intersection patch
+
+  ;; --- model constants (set in set-constants) ---
+  vision                ; how many patches ahead a driver can see
+  stop-threshold        ; a car slower than this counts as "stopped"
+  yellow-time           ; ticks a light stays yellow before switching
+  warmup-ticks          ; summary statistics ignore ticks before this
+  gridlock-threshold    ; % of stopped cars that counts as gridlock
+  gridlock-window       ; ticks the threshold must hold to declare gridlock
+
+  ;; --- driver mix actually used (after validation) ---
+  share-aggressive      ; 0..1
+  share-cautious        ; 0..1
+
+  ;; --- per-tick metrics (monitors and plots) ---
+  avg-speed             ; mean speed of all cars (patches per tick)
+  pct-stopped           ; % of cars currently stopped
+  throughput            ; intersection crossings during this tick
+  throughput-ma         ; smoothed throughput (moving average, for plotting)
+  avg-wait              ; mean ticks a car has currently been waiting
+  mean-queue            ; mean stopped cars per intersection
+  max-queue             ; longest single queue in the network
+
+  ;; --- summary metrics, accumulated after warm-up (BehaviorSpace) ---
+  measured-ticks
+  sum-speed
+  sum-stopped
+  total-crossings
+  total-stopped-car-ticks
+
+  ;; --- gridlock detection ---
+  gridlock-counter      ; consecutive ticks above gridlock-threshold
+  gridlocked?           ; true once gridlock has been detected (stays true)
+  gridlock-tick         ; tick when gridlock was first detected (-1 = never)
+]
+
+breed [ lights light ]
+breed [ cars car ]
+
+patches-own [
+  road?                 ; part of a road?
+  intersection?         ; a horizontal and a vertical road cross here?
+  road-dir              ; "east", "south", "both" (intersection) or "none"
+  my-light              ; the light controlling this intersection (nobody elsewhere)
+]
+
+cars-own [
+  driver-type           ; "cautious", "normal" or "aggressive"
+  speed                 ; current speed, patches per tick (0 .. 1)
+  max-speed             ; preferred top speed
+  accel                 ; speed gained per tick when the road is clear
+  decel                 ; speed lost per tick when braking
+  safe-gap              ; free distance the driver wants to keep
+  brake-factor          ; multiplies p-slowdown: how often this driver brakes for no reason
+  base-color            ; colour of this driver type
+  wait-time             ; consecutive ticks stopped
+  crossings             ; intersections crossed so far
+  last-patch            ; patch at the end of the previous tick
+  broken-down?          ; true while this car is a stalled incident
+  breakdown-timer       ; ticks until a broken-down car recovers
+]
+
+lights-own [
+  green-dir             ; "ew": eastbound traffic has green, "ns": southbound has green
+  yellow?               ; true during the yellow (clearance) phase
+  phase-timer           ; ticks since the current phase started
+  ew-link               ; patches of the incoming eastbound road (west of the light)
+  ns-link               ; patches of the incoming southbound road (north of the light)
+  queue-ew              ; stopped cars waiting on ew-link
+  queue-ns              ; stopped cars waiting on ns-link
+  west-neighbor         ; upstream light for eastbound traffic
+  north-neighbor        ; upstream light for southbound traffic
+  downstream-ew         ; cars on the next road east  (message from the east neighbour)
+  downstream-ns         ; cars on the next road south (message from the south neighbour)
+  switches              ; how many times this light has switched
+]
+
+
+;; =====================================================================
+;;  SETUP
+;; =====================================================================
+
+to setup
+  clear-all
+  if use-seed? [ random-seed seed-value ]   ; same seed = same run, useful for demos
+  set-constants
+  setup-world
+  setup-roads
+  setup-lights
+  setup-cars
+  reset-metrics
+  reset-ticks
+  sense-queues
+  update-metrics
+end
+
+to set-constants
+  set vision 5
+  set stop-threshold 0.1
+  set yellow-time 3
+  set warmup-ticks 200
+  set gridlock-threshold 95
+  set gridlock-window 50
+end
+
+;; World size follows the grid sliders: grid-size x grid-size blocks
+to setup-world
+  set world-size grid-size * block-length
+  resize-world 0 (world-size - 1) 0 (world-size - 1)
+  set-patch-size 540 / world-size           ; keep the view about 540 px wide
+end
+
+;; One horizontal road (eastbound) and one vertical road (southbound) per block
+to setup-roads
+  set road-offset floor (block-length / 2)
+  ask patches [
+    let horizontal? (pycor mod block-length = road-offset)
+    let vertical?   (pxcor mod block-length = road-offset)
+    set road? (horizontal? or vertical?)
+    set intersection? (horizontal? and vertical?)
+    set my-light nobody
+    set road-dir (ifelse-value
+      intersection? [ "both" ]
+      horizontal?   [ "east" ]
+      vertical?     [ "south" ]
+      [ "none" ])
+    set pcolor (ifelse-value
+      intersection? [ gray - 2 ]
+      road?         [ gray - 3.5 ]
+      [ green - 4 ])
+  ]
+  set road-patches patches with [ road? ]
+  set intersections patches with [ intersection? ]
+end
+
+to setup-lights
+  ask intersections [
+    sprout-lights 1 [
+      hide-turtle
+      set green-dir one-of [ "ew" "ns" ]
+      set yellow? false
+      set phase-timer random cycle-length      ; stagger lights so they do not all switch together
+      set switches 0
+      ;; incoming road segments = the patches between the previous intersection and this one
+      set ew-link (patch-set map [ d -> patch-at (- d) 0 ] (range 1 block-length))
+      set ns-link (patch-set map [ d -> patch-at 0 d ]    (range 1 block-length))
+    ]
+    set my-light one-of lights-here
+  ]
+  ask lights [
+    set west-neighbor  one-of lights-on patch-at (- block-length) 0
+    set north-neighbor one-of lights-on patch-at 0 block-length
+    set downstream-ew 0
+    set downstream-ns 0
+    update-light-colors
+  ]
+end
+
+to setup-cars
+  ;; validate the driver mix: the two shares cannot add up to more than 100%
+  let total pct-aggressive + pct-cautious
+  ifelse total > 100 [
+    show-warning (word "pct-aggressive + pct-cautious = " total "% (over 100%). Scaling both down to fit.")
+    set share-aggressive pct-aggressive / total
+    set share-cautious   pct-cautious / total
+  ] [
+    set share-aggressive pct-aggressive / 100
+    set share-cautious   pct-cautious / 100
+  ]
+  ;; validate the number of cars: at most one car per non-intersection road cell
+  let free-spots road-patches with [ not intersection? ]
+  let n num-cars
+  if n > count free-spots [
+    show-warning (word "Only " count free-spots " road cells are free. Creating " count free-spots " cars instead of " num-cars ".")
+    set n count free-spots
+  ]
+  ask n-of n free-spots [ sprout-cars 1 [ init-car ] ]
+end
+
+;; car procedure: give a new car its driver type and starting state
+to init-car
+  set shape "car-top"
+  set size 1
+  set heading ifelse-value ([ road-dir ] of patch-here = "east") [ 90 ] [ 180 ]
+  let r random-float 1
+  set-driver-type (ifelse-value
+    r < share-aggressive                    [ "aggressive" ]
+    r < share-aggressive + share-cautious   [ "cautious" ]
+    [ "normal" ])
+  set speed random-float (max-speed / 2)
+  set wait-time 0
+  set crossings 0
+  set last-patch patch-here
+  set broken-down? false
+  set breakdown-timer 0
+end
+
+;; car procedure: heterogeneous driver parameters
+;;                max-speed  accel  decel  safe-gap  brake-factor
+;;   cautious        0.6     0.05   0.15     1.5        1.5
+;;   normal          0.8     0.08   0.20     0.8        1.0
+;;   aggressive      1.0     0.12   0.30     0.3        0.5
+to set-driver-type [ t ]
+  set driver-type t
+  if t = "cautious"   [ set max-speed 0.6 set accel 0.05 set decel 0.15 set safe-gap 1.5 set brake-factor 1.5 set base-color sky ]
+  if t = "normal"     [ set max-speed 0.8 set accel 0.08 set decel 0.20 set safe-gap 0.8 set brake-factor 1.0 set base-color white ]
+  if t = "aggressive" [ set max-speed 1.0 set accel 0.12 set decel 0.30 set safe-gap 0.3 set brake-factor 0.5 set base-color magenta ]
+  ;; individual variation: each driver's top speed differs by up to +/- 10%
+  set max-speed min list 1 (max-speed * (0.9 + random-float 0.2))
+  set color base-color
+end
+
+
+;; =====================================================================
+;;  GO  (one tick)
+;; =====================================================================
+
+to go
+  set throughput 0
+  update-lights
+  move-cars
+  update-incidents
+  update-metrics
+  tick
+end
+
+
+;; =====================================================================
+;;  CAR AGENTS: sense -> think -> act
+;; =====================================================================
+
+to move-cars
+  ask cars [ drive ]          ; ask visits cars in a new random order every tick
+end
+
+;; car procedure: one decision cycle
+to drive
+  if broken-down? [            ; a stalled car does not move
+    set speed 0
+    record-wait
+    stop
+  ]
+
+  ;; SENSE: how far can I go before reaching a car or a red light?
+  let gap free-space-ahead
+
+  ;; THINK: speed up if the road ahead is clear enough, otherwise brake
+  ifelse gap > speed + safe-gap
+    [ set speed min list (speed + accel) max-speed ]
+    [ set speed max list 0 (speed - decel) ]
+
+  ;; random slowdown (Nagel-Schreckenberg): drivers sometimes brake for no reason
+  if random-float 1 < p-slowdown * brake-factor
+    [ set speed max list 0 (speed - decel) ]
+
+  ;; safety rule: never move further than the free space ahead (no collisions)
+  set speed max list 0 (min list speed gap)
+
+  ;; ACT
+  fd speed
+  record-crossing
+  record-wait
+end
+
+;; car reporter: free distance ahead before the next obstacle,
+;; where an obstacle is another car or an intersection I may not enter
+to-report free-space-ahead
+  let d 1
+  while [ d <= vision ] [
+    let p patch-ahead d
+    let blocker one-of (cars-on p) with [ self != myself ]
+    if blocker != nobody
+      [ report max list 0 (distance blocker - 1) ]       ; keep one car-length between centres
+    if [ intersection? ] of p and not may-enter? p
+      [ report max list 0 (distance p - 1) ]             ; stop before the intersection
+    set d d + 1
+  ]
+  report vision
+end
+
+;; car reporter: does the light at intersection p let me drive in?
+;; yellow counts as red for cars that have not entered yet
+to-report may-enter? [ p ]
+  let the-light [ my-light ] of p
+  if the-light = nobody [ report true ]
+  let my-dir ifelse-value (heading = 90) [ "ew" ] [ "ns" ]
+  report ([ green-dir ] of the-light = my-dir) and not [ yellow? ] of the-light
+end
+
+;; car procedure: count a crossing when the car enters an intersection
+to record-crossing
+  if patch-here != last-patch [
+    if [ intersection? ] of patch-here [
+      set crossings crossings + 1
+      set throughput throughput + 1
+    ]
+    set last-patch patch-here
+  ]
+end
+
+;; car procedure: track how long the car has been stopped
+to record-wait
+  ifelse speed < stop-threshold
+    [ set wait-time wait-time + 1 ]
+    [ set wait-time 0 ]
+end
+
+
+;; =====================================================================
+;;  TRAFFIC LIGHT AGENTS: the governance mechanism
+;; =====================================================================
+
+to update-lights
+  ;; 1. SENSE: every light counts the stopped cars on its incoming roads
+  sense-queues
+  ;; 2. COMMUNICATE (coordinated policy only): each light sends an "inform"
+  ;;    message to its upstream neighbours saying how full its incoming roads are
+  if control-policy = "coordinated" [ ask lights [ inform-upstream ] ]
+  ;; 3. DECIDE and 4. ACT
+  ask lights [ control-light ]
+end
+
+to sense-queues
+  ask lights [
+    set queue-ew count (cars-on ew-link) with [ speed < stop-threshold ]
+    set queue-ns count (cars-on ns-link) with [ speed < stop-threshold ]
+  ]
+end
+
+;; light procedure: tell upstream lights how much room is left downstream
+to inform-upstream
+  let load-ew count cars-on ew-link
+  let load-ns count cars-on ns-link
+  ask west-neighbor  [ set downstream-ew load-ew ]
+  ask north-neighbor [ set downstream-ns load-ns ]
+end
+
+;; light procedure: advance the phase timer, switch when the policy says so
+to control-light
+  set phase-timer phase-timer + 1
+  ifelse yellow? [
+    if phase-timer >= yellow-time [             ; clearance over: the other direction gets green
+      set green-dir ifelse-value (green-dir = "ew") [ "ns" ] [ "ew" ]
+      set yellow? false
+      set phase-timer 0
+    ]
+  ] [
+    if want-to-switch? [
+      set yellow? true
+      set phase-timer 0
+      set switches switches + 1
+    ]
+  ]
+  update-light-colors
+end
+
+;; light reporter: the decision rule of each governance policy
+;;   fixed       : switch every cycle-length ticks, blind to traffic
+;;   adaptive    : switch when the red direction has a longer queue
+;;   coordinated : switch when the red direction has higher "pressure"
+;;                 (cars waiting here minus cars already on the road ahead)
+;; adaptive and coordinated also respect min-green and max-green
+to-report want-to-switch?
+  if control-policy = "fixed" [ report phase-timer >= cycle-length ]
+
+  if phase-timer < min-green [ report false ]
+  let green-queue ifelse-value (green-dir = "ew") [ queue-ew ] [ queue-ns ]
+  let red-queue   ifelse-value (green-dir = "ew") [ queue-ns ] [ queue-ew ]
+  if phase-timer >= max list min-green max-green and red-queue > 0 [ report true ]   ; no direction waits forever
+
+  if control-policy = "adaptive" [ report red-queue > green-queue ]
+
+  ;; coordinated
+  let pressure-ew (count cars-on ew-link) - downstream-ew
+  let pressure-ns (count cars-on ns-link) - downstream-ns
+  let green-pressure ifelse-value (green-dir = "ew") [ pressure-ew ] [ pressure-ns ]
+  let red-pressure   ifelse-value (green-dir = "ew") [ pressure-ns ] [ pressure-ew ]
+  report red-pressure > green-pressure
+end
+
+;; light procedure: colour the road cell just before the intersection
+to update-light-colors
+  ask patch-at -1 0 [ set pcolor [ signal-color "ew" ] of myself ]
+  ask patch-at 0 1  [ set pcolor [ signal-color "ns" ] of myself ]
+end
+
+to-report signal-color [ dir ]   ; light reporter
+  if green-dir != dir [ report red ]
+  report ifelse-value yellow? [ yellow ] [ green ]
+end
+
+
+;; =====================================================================
+;;  RUNTIME INTERVENTIONS (buttons)
+;; =====================================================================
+
+;; a random moving car breaks down and blocks its lane for incident-duration ticks
+to cause-incident
+  let candidates cars with [ not broken-down? and not [ intersection? ] of patch-here ]
+  if any? candidates [
+    ask one-of candidates [
+      set broken-down? true
+      set breakdown-timer incident-duration
+      set speed 0
+      set color orange
+      set size 1.5
+    ]
+  ]
+end
+
+to update-incidents
+  ask cars with [ broken-down? ] [
+    set breakdown-timer breakdown-timer - 1
+    if breakdown-timer <= 0 [
+      set broken-down? false
+      set color base-color
+      set size 1
+    ]
+  ]
+end
+
+;; rush hour: add surge-size cars on empty road cells
+to rush-hour-surge
+  let free-spots road-patches with [ not intersection? and not any? cars in-radius 1 ]
+  ask n-of (min list surge-size count free-spots) free-spots [ sprout-cars 1 [ init-car ] ]
+end
+
+;; end of rush hour: remove surge-size random cars
+to end-rush-hour
+  ask n-of (min list surge-size count cars) cars [ die ]
+end
+
+
+;; =====================================================================
+;;  METRICS
+;; =====================================================================
+
+to reset-metrics
+  set throughput 0
+  set throughput-ma 0
+  set measured-ticks 0
+  set sum-speed 0
+  set sum-stopped 0
+  set total-crossings 0
+  set total-stopped-car-ticks 0
+  set gridlock-counter 0
+  set gridlocked? false
+  set gridlock-tick -1
+end
+
+to update-metrics
+  let stopped-cars cars with [ speed < stop-threshold ]
+  ifelse any? cars [
+    set avg-speed mean [ speed ] of cars
+    set pct-stopped 100 * count stopped-cars / count cars
+    set avg-wait mean [ wait-time ] of cars
+  ] [
+    set avg-speed 0
+    set pct-stopped 0
+    set avg-wait 0
+  ]
+  set mean-queue mean [ queue-ew + queue-ns ] of lights
+  set max-queue max [ max list queue-ew queue-ns ] of lights
+  set throughput-ma 0.95 * throughput-ma + 0.05 * throughput
+
+  ;; gridlock: almost every car stopped for gridlock-window ticks in a row
+  ifelse pct-stopped >= gridlock-threshold
+    [ set gridlock-counter gridlock-counter + 1 ]
+    [ set gridlock-counter 0 ]
+  if gridlock-counter >= gridlock-window and not gridlocked? [
+    set gridlocked? true
+    set gridlock-tick ticks
+  ]
+
+  ;; summary statistics, ignoring the warm-up period
+  if ticks >= warmup-ticks [
+    set measured-ticks measured-ticks + 1
+    set sum-speed sum-speed + avg-speed
+    set sum-stopped sum-stopped + pct-stopped
+    set total-crossings total-crossings + throughput
+    set total-stopped-car-ticks total-stopped-car-ticks + count stopped-cars
+  ]
+end
+
+;; --- reporters used by monitors and BehaviorSpace ---
+
+;; cars per road cell (0 = empty roads, 1 = every cell full)
+to-report density
+  report count cars / count road-patches
+end
+
+to-report mean-speed-post
+  report ifelse-value (measured-ticks > 0) [ sum-speed / measured-ticks ] [ 0 ]
+end
+
+to-report mean-stopped-post
+  report ifelse-value (measured-ticks > 0) [ sum-stopped / measured-ticks ] [ 0 ]
+end
+
+;; average crossings per intersection per tick (network flow)
+to-report mean-throughput-post
+  report ifelse-value (measured-ticks > 0) [ total-crossings / measured-ticks / count intersections ] [ 0 ]
+end
+
+;; ticks spent stopped per intersection crossed (lower = better)
+to-report delay-per-crossing
+  report total-stopped-car-ticks / max list 1 total-crossings
+end
+
+to-report total-switches
+  report sum [ switches ] of lights
+end
+
+
+;; =====================================================================
+;;  HELPERS
+;; =====================================================================
+
+;; pop-up in the interface, plain print inside BehaviorSpace / headless runs
+to show-warning [ msg ]
+  ifelse behaviorspace-run-number = 0
+    [ user-message msg ]
+    [ print (word "WARNING: " msg) ]
+end
+]]></code>
+  <widgets>
+    <view x="470" wrappingAllowedX="true" y="10" frameRate="30.0" minPycor="0" height="544" showTickCounter="true" patchSize="12.0" fontSize="10" wrappingAllowedY="true" width="544" tickCounterLabel="ticks" maxPycor="44" updateMode="1" maxPxcor="44" minPxcor="0"></view>
+    <button x="5" y="10" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="70" display="setup">setup</button>
+    <button x="80" y="10" height="40" disableUntilTicks="true" forever="true" kind="Observer" width="70" display="go">go</button>
+    <button x="155" y="10" height="40" disableUntilTicks="true" forever="false" kind="Observer" width="70" display="step">go</button>
+    <note x="5" y="58" backgroundDark="0" fontSize="12" width="220" markdown="false" height="18" textColorDark="-1" textColorLight="-16777216" backgroundLight="0">World and drivers</note>
+    <slider x="5" step="1" y="78" max="8" width="220" display="grid-size" height="50" min="2" direction="Horizontal" default="5.0" variable="grid-size" units="blocks"></slider>
+    <slider x="5" step="1" y="130" max="15" width="220" display="block-length" height="50" min="5" direction="Horizontal" default="9.0" variable="block-length" units="patches"></slider>
+    <slider x="5" step="10" y="182" max="500" width="220" display="num-cars" height="50" min="10" direction="Horizontal" default="150.0" variable="num-cars"></slider>
+    <slider x="5" step="0.01" y="234" max="0.5" width="220" display="p-slowdown" height="50" min="0.0" direction="Horizontal" default="0.1" variable="p-slowdown"></slider>
+    <slider x="5" step="5" y="286" max="100" width="220" display="pct-aggressive" height="50" min="0" direction="Horizontal" default="20.0" variable="pct-aggressive" units="%"></slider>
+    <slider x="5" step="5" y="338" max="100" width="220" display="pct-cautious" height="50" min="0" direction="Horizontal" default="20.0" variable="pct-cautious" units="%"></slider>
+    <switch x="5" y="398" height="40" on="false" variable="use-seed?" width="105" display="use-seed?"></switch>
+    <input x="115" multiline="false" y="390" height="60" variable="seed-value" type="number" width="110">42.0</input>
+    <note x="235" y="10" backgroundDark="0" fontSize="12" width="220" markdown="false" height="18" textColorDark="-1" textColorLight="-16777216" backgroundLight="0">Traffic-light governance</note>
+    <chooser x="235" y="30" height="60" variable="control-policy" current="0" width="220" display="control-policy">
+      <choice type="string" value="fixed"></choice>
+      <choice type="string" value="adaptive"></choice>
+      <choice type="string" value="coordinated"></choice>
+    </chooser>
+    <slider x="235" step="1" y="95" max="100" width="220" display="cycle-length" height="50" min="5" direction="Horizontal" default="30.0" variable="cycle-length" units="ticks"></slider>
+    <slider x="235" step="1" y="147" max="50" width="220" display="min-green" height="50" min="2" direction="Horizontal" default="10.0" variable="min-green" units="ticks"></slider>
+    <slider x="235" step="1" y="199" max="150" width="220" display="max-green" height="50" min="10" direction="Horizontal" default="60.0" variable="max-green" units="ticks"></slider>
+    <note x="235" y="258" backgroundDark="0" fontSize="12" width="220" markdown="false" height="18" textColorDark="-1" textColorLight="-16777216" backgroundLight="0">Runtime interventions</note>
+    <button x="235" y="278" height="40" disableUntilTicks="true" forever="false" kind="Observer" width="108" display="rush hour +">rush-hour-surge</button>
+    <button x="347" y="278" height="40" disableUntilTicks="true" forever="false" kind="Observer" width="108" display="rush hour -">end-rush-hour</button>
+    <button x="235" y="322" height="40" disableUntilTicks="true" forever="false" kind="Observer" width="220" display="cause incident (breakdown)">cause-incident</button>
+    <slider x="235" step="10" y="366" max="200" width="220" display="surge-size" height="50" min="10" direction="Horizontal" default="50.0" variable="surge-size" units="cars"></slider>
+    <slider x="235" step="10" y="418" max="500" width="220" display="incident-duration" height="50" min="10" direction="Horizontal" default="150.0" variable="incident-duration" units="ticks"></slider>
+    <monitor x="5" precision="3" y="478" height="60" fontSize="11" width="110" display="avg speed">avg-speed</monitor>
+    <monitor x="118" precision="1" y="478" height="60" fontSize="11" width="110" display="% stopped">pct-stopped</monitor>
+    <monitor x="231" precision="0" y="478" height="60" fontSize="11" width="110" display="throughput / tick">throughput</monitor>
+    <monitor x="344" precision="1" y="478" height="60" fontSize="11" width="110" display="avg wait (ticks)">avg-wait</monitor>
+    <monitor x="5" precision="0" y="542" height="60" fontSize="11" width="110" display="cars">count cars</monitor>
+    <monitor x="118" precision="3" y="542" height="60" fontSize="11" width="110" display="density">density</monitor>
+    <monitor x="231" precision="0" y="542" height="60" fontSize="11" width="110" display="max queue">max-queue</monitor>
+    <monitor x="344" precision="0" y="542" height="60" fontSize="11" width="110" display="gridlocked?">gridlocked?</monitor>
+    <plot x="5" autoPlotX="true" yMax="1.0" autoPlotY="true" yAxis="patches / tick" y="610" xMin="0.0" height="200" legend="false" xMax="100.0" yMin="0.0" width="250" xAxis="ticks" display="Average speed">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="speed" color="-13345367" legend="true">
+        <setup></setup>
+        <update>plot avg-speed</update>
+      </pen>
+    </plot>
+    <plot x="260" autoPlotX="true" yMax="100.0" autoPlotY="false" yAxis="%" y="610" xMin="0.0" height="200" legend="false" xMax="100.0" yMin="0.0" width="250" xAxis="ticks" display="Cars stopped (%)">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="stopped" color="-2674135" legend="true">
+        <setup></setup>
+        <update>plot pct-stopped</update>
+      </pen>
+    </plot>
+    <plot x="515" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="stopped cars" y="610" xMin="0.0" height="200" legend="true" xMax="100.0" yMin="0.0" width="250" xAxis="ticks" display="Queue length">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="max" color="-955883" legend="true">
+        <setup></setup>
+        <update>plot max-queue</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="mean" color="-16777216" legend="true">
+        <setup></setup>
+        <update>plot mean-queue</update>
+      </pen>
+    </plot>
+    <plot x="770" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="crossings / tick" y="610" xMin="0.0" height="200" legend="false" xMax="100.0" yMin="0.0" width="250" xAxis="ticks" display="Throughput (smoothed)">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="throughput" color="-10899396" legend="true">
+        <setup></setup>
+        <update>plot throughput-ma</update>
+      </pen>
+    </plot>
+  </widgets>
+  <info><![CDATA[## WHAT IS IT?
+
+An agent-based model of city traffic. Cars on a road grid are autonomous driver agents that only see the road a few cells ahead. Traffic jams, stop-and-go waves and gridlock **emerge** from their local decisions; no rule in the code tells a jam to form.
+
+Traffic lights are agents too, and they are the **governance mechanism**. The model compares three light-control policies to see which one keeps the network flowing and how long each can delay gridlock as traffic grows.
+
+## HOW IT WORKS
+
+**Environment.** A wrapping (torus) grid of `grid-size` x `grid-size` blocks. Each block has one eastbound road and one southbound road. Where they cross is an intersection with one traffic-light agent.
+
+**Car agents** (cautious = blue, normal = white, aggressive = pink). Every tick, in a random order, each car:
+
+1. **Senses** the free space ahead, up to 5 cells: the distance to the next car, or to an intersection whose light is red or yellow for it.
+2. **Thinks**: if the free space is bigger than its speed plus its preferred safe gap, it speeds up (up to its max speed); otherwise it brakes. With probability `p-slowdown` x brake-factor it also brakes for no reason (the Nagel-Schreckenberg random slowdown).
+3. **Acts**: moves forward, but never further than the free space (no collisions).
+
+| Driver | max speed | accel | decel | safe gap | random brakes |
+|---|---|---|---|---|---|
+| cautious | 0.6 | 0.05 | 0.15 | 1.5 | x1.5 |
+| normal | 0.8 | 0.08 | 0.20 | 0.8 | x1.0 |
+| aggressive | 1.0 | 0.12 | 0.30 | 0.3 | x0.5 |
+
+Each driver's max speed also varies by up to +/-10%.
+
+**Traffic-light agents.** Every tick each light senses the stopped cars on its two incoming roads, then decides:
+
+- **fixed**: switch every `cycle-length` ticks, whatever the traffic.
+- **adaptive**: after `min-green`, give green to the direction with the longer queue. Never keep a waiting direction red longer than `max-green`.
+- **coordinated**: like adaptive, but each light also receives an *inform* message from the next light downstream saying how full the road ahead is. It compares "pressure" (cars waiting here minus cars already on the road ahead), so it avoids sending cars into a full road (spillback).
+
+A light goes yellow for 3 ticks before switching. Cars treat yellow as red, which lets the intersection clear.
+
+## HOW TO USE IT
+
+1. Choose the world and drivers (`grid-size`, `block-length`, `num-cars`, `p-slowdown`, driver mix) and a `control-policy`.
+2. Press **setup**, then **go**.
+3. Change sliders and the policy **while it runs**. Lights read the policy every tick.
+4. Interventions: **rush hour +** adds `surge-size` cars, **rush hour -** removes them, **cause incident** makes a random car break down for `incident-duration` ticks (orange, larger).
+5. Turn on `use-seed?` to replay exactly the same run (handy for comparing policies in a demo).
+
+Monitors: average speed, % of cars stopped, crossings this tick, average waiting time, density (cars per road cell), longest queue, and whether gridlock has occurred (95% of cars stopped for 50 ticks in a row).
+
+## THINGS TO NOTICE
+
+- With no lights in the way and `p-slowdown` > 0, stop-and-go waves travel **backwards** through the traffic.
+- As `num-cars` rises, throughput first increases, then collapses: a **phase transition** from free flow to gridlock.
+- A queue at one intersection can grow back into the one before it (**spillback**) and lock a whole loop of roads.
+
+## THINGS TO TRY
+
+- Set `p-slowdown` to 0 and then to 0.3 at the same density.
+- Run the same seed under fixed, adaptive and coordinated control.
+- Push the network into gridlock with **rush hour +**, then press **rush hour -**. Does traffic recover?
+
+## EXPERIMENTS (BehaviorSpace)
+
+- **E1_density_x_policy**: `num-cars` 10 to 300 (step 10) x 3 policies x 50 runs = 4,500 runs.
+- **E2_slowdown_x_policy**: `p-slowdown` 0 to 0.5 x 3 policies x 50 runs at 150 cars = 900 runs.
+- **E3_driver_mix_x_policy**: `pct-aggressive` 0 to 80% x 3 policies x 50 runs at 150 cars = 750 runs.
+- **E4_timeseries_by_policy**: 175 cars, metrics every 10 ticks, 3 policies x 50 runs = 150 runs.
+- **TEST_quick**: a 12-run smoke test.
+
+Summary metrics ignore the first 200 ticks (warm-up).
+
+## CREDITS AND REFERENCES
+
+- K. Nagel and M. Schreckenberg, "A cellular automaton model for freeway traffic," J. Phys. I France, vol. 2, no. 12, pp. 2221-2229, 1992.
+- C. Gershenson, "Self-organizing traffic lights," Complex Systems, vol. 16, no. 1, pp. 29-53, 2005.
+- P. Varaiya, "Max pressure control of a network of signalized intersections," Transp. Res. Part C, vol. 36, pp. 177-195, 2013.
+- U. Wilensky, NetLogo. Center for Connected Learning and Computer-Based Modeling, Northwestern University, 1999.
+- The NetLogo Models Library "Traffic Grid" model was used as conceptual inspiration only; this model's code is original.
+]]></info>
+  <turtleShapes>
+    <shape name="default" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="5"></point>
+        <point x="40" y="250"></point>
+        <point x="150" y="205"></point>
+        <point x="260" y="250"></point>
+      </polygon>
+    </shape>
+    <shape name="car-top" rotatable="true" editableColorIndex="0">
+      <rectangle endX="210" startY="30" marked="true" color="-1920102913" endY="270" startX="90" filled="true"></rectangle>
+      <rectangle endX="195" startY="60" marked="false" color="255" endY="105" startX="105" filled="true"></rectangle>
+      <rectangle endX="195" startY="225" marked="false" color="255" endY="250" startX="105" filled="true"></rectangle>
+    </shape>
+  </turtleShapes>
+  <linkShapes>
+    <shape name="default" curviness="0.0">
+      <lines>
+        <line x="-0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+        <line x="0.0" visible="true">
+          <dash value="1.0"></dash>
+          <dash value="0.0"></dash>
+        </line>
+        <line x="0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+      </lines>
+      <indicator>
+        <shape name="link direction" rotatable="true" editableColorIndex="0">
+          <line endX="90" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+          <line endX="210" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+        </shape>
+      </indicator>
+    </shape>
+  </linkShapes>
+  <previewCommands>setup
+repeat 300 [ go ]</previewCommands>
+  <experiments>
+    <experiment name="E1_density_x_policy" repetitions="50" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="1000">
+      <setup>setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>density</metric>
+        <metric>count cars</metric>
+        <metric>mean-speed-post</metric>
+        <metric>mean-throughput-post</metric>
+        <metric>mean-stopped-post</metric>
+        <metric>delay-per-crossing</metric>
+        <metric>gridlocked?</metric>
+        <metric>gridlock-tick</metric>
+        <metric>total-switches</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="grid-size">
+          <value value="5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="block-length">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <steppedValueSet variable="num-cars" first="10" step="10" last="300"></steppedValueSet>
+        <enumeratedValueSet variable="p-slowdown">
+          <value value="0.1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="pct-aggressive">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="pct-cautious">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="control-policy">
+          <value value="&quot;fixed&quot;"></value>
+          <value value="&quot;adaptive&quot;"></value>
+          <value value="&quot;coordinated&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cycle-length">
+          <value value="30"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="min-green">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="max-green">
+          <value value="60"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="surge-size">
+          <value value="50"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="incident-duration">
+          <value value="150"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="use-seed?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="seed-value">
+          <value value="42"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="E2_slowdown_x_policy" repetitions="50" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="1000">
+      <setup>setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>density</metric>
+        <metric>count cars</metric>
+        <metric>mean-speed-post</metric>
+        <metric>mean-throughput-post</metric>
+        <metric>mean-stopped-post</metric>
+        <metric>delay-per-crossing</metric>
+        <metric>gridlocked?</metric>
+        <metric>gridlock-tick</metric>
+        <metric>total-switches</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="grid-size">
+          <value value="5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="block-length">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="num-cars">
+          <value value="150"></value>
+        </enumeratedValueSet>
+        <steppedValueSet variable="p-slowdown" first="0" step="0.1" last="0.5"></steppedValueSet>
+        <enumeratedValueSet variable="pct-aggressive">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="pct-cautious">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="control-policy">
+          <value value="&quot;fixed&quot;"></value>
+          <value value="&quot;adaptive&quot;"></value>
+          <value value="&quot;coordinated&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cycle-length">
+          <value value="30"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="min-green">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="max-green">
+          <value value="60"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="surge-size">
+          <value value="50"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="incident-duration">
+          <value value="150"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="use-seed?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="seed-value">
+          <value value="42"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="E3_driver_mix_x_policy" repetitions="50" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="1000">
+      <setup>setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>density</metric>
+        <metric>count cars</metric>
+        <metric>mean-speed-post</metric>
+        <metric>mean-throughput-post</metric>
+        <metric>mean-stopped-post</metric>
+        <metric>delay-per-crossing</metric>
+        <metric>gridlocked?</metric>
+        <metric>gridlock-tick</metric>
+        <metric>total-switches</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="grid-size">
+          <value value="5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="block-length">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="num-cars">
+          <value value="150"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="p-slowdown">
+          <value value="0.1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="pct-aggressive">
+          <value value="0"></value>
+          <value value="20"></value>
+          <value value="40"></value>
+          <value value="60"></value>
+          <value value="80"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="pct-cautious">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="control-policy">
+          <value value="&quot;fixed&quot;"></value>
+          <value value="&quot;adaptive&quot;"></value>
+          <value value="&quot;coordinated&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cycle-length">
+          <value value="30"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="min-green">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="max-green">
+          <value value="60"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="surge-size">
+          <value value="50"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="incident-duration">
+          <value value="150"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="use-seed?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="seed-value">
+          <value value="42"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="E4_timeseries_by_policy" repetitions="50" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="1000">
+      <setup>setup</setup>
+      <go>go</go>
+      <runMetricsCondition>ticks mod 10 = 0</runMetricsCondition>
+      <metrics>
+        <metric>avg-speed</metric>
+        <metric>pct-stopped</metric>
+        <metric>throughput</metric>
+        <metric>mean-queue</metric>
+        <metric>max-queue</metric>
+        <metric>avg-wait</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="grid-size">
+          <value value="5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="block-length">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="num-cars">
+          <value value="175"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="p-slowdown">
+          <value value="0.1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="pct-aggressive">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="pct-cautious">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="control-policy">
+          <value value="&quot;fixed&quot;"></value>
+          <value value="&quot;adaptive&quot;"></value>
+          <value value="&quot;coordinated&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cycle-length">
+          <value value="30"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="min-green">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="max-green">
+          <value value="60"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="surge-size">
+          <value value="50"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="incident-duration">
+          <value value="150"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="use-seed?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="seed-value">
+          <value value="42"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="TEST_quick" repetitions="2" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="400">
+      <setup>setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>density</metric>
+        <metric>count cars</metric>
+        <metric>mean-speed-post</metric>
+        <metric>mean-throughput-post</metric>
+        <metric>mean-stopped-post</metric>
+        <metric>delay-per-crossing</metric>
+        <metric>gridlocked?</metric>
+        <metric>gridlock-tick</metric>
+        <metric>total-switches</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="grid-size">
+          <value value="5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="block-length">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="num-cars">
+          <value value="100"></value>
+          <value value="300"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="p-slowdown">
+          <value value="0.1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="pct-aggressive">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="pct-cautious">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="control-policy">
+          <value value="&quot;fixed&quot;"></value>
+          <value value="&quot;adaptive&quot;"></value>
+          <value value="&quot;coordinated&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cycle-length">
+          <value value="30"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="min-green">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="max-green">
+          <value value="60"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="surge-size">
+          <value value="50"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="incident-duration">
+          <value value="150"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="use-seed?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="seed-value">
+          <value value="42"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+  </experiments>
+</model>
