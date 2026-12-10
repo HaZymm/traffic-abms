@@ -34,7 +34,7 @@ Our topic is **not one of the 3 listed challenges** (Microgrid, Epidemic, Flash 
 ## 2. Model design (draft)
 
 ### 2.1 Environment / spatial topology
-- Grid road network: `city-size` × `city-size` blocks (default 5×5), each block `road-length` patches (default 9).
+- Grid road network: `city-size` × `city-size` blocks (default 3×3), each block `road-length` patches (default 15).
 - Road patches vs. non-road patches; intersection patches hold a traffic light.
 - Lanes: horizontal roads (eastbound) and vertical roads (southbound); world wraps (torus) so cars circulate. *(Optional stretch: two-way roads.)*
 
@@ -84,10 +84,10 @@ Our topic is **not one of the 3 listed challenges** (Microgrid, Epidemic, Flash 
 
 | Experiment | Independent variables | Runs |
 |---|---|---|
-| **E1 — Density × Policy** (main) | `number-of-cars` = 10, 20, … 300 (30 levels) × `traffic-light-method` (3) | 30 × 3 × **50** = 4,500 |
-| **E2 — Driver behaviour × Policy** | `random-braking` = 0, 0.1, … 0.5 (6) × `traffic-light-method` (3), 150 cars | 6 × 3 × **50** = 900 |
-| **E3 — Driver mix × Policy** | `percent-aggressive` = 0, 20, … 80% × policy, 150 cars | 5 × 3 × **50** = 750 |
-| **E4 — Time series** | 3 policies at 175 cars, metrics every 10 ticks | 3 × **50** = 150 |
+| **E1 — Density × Policy** (main) | `number-of-cars` = 5, 10, … 200 (40 levels) × `traffic-light-method` (3) | 40 × 3 × **50** = 6,000 |
+| **E2 — Driver behaviour × Policy** | `random-braking` = 0, 0.1, … 0.5 (6) × `traffic-light-method` (3), 80 cars | 6 × 3 × **50** = 900 |
+| **E3 — Driver mix × Policy** | `percent-aggressive` = 0, 20, … 80% × policy, 80 cars | 5 × 3 × **50** = 750 |
+| **E4 — Time series** | 3 policies at 110 cars, metrics every 10 ticks | 3 × **50** = 150 |
 
 - Each run: e.g., 1,000 ticks, record metrics every tick (or final + averages after warm-up of 200 ticks).
 - Export CSV ("table" output) → analyse in Python (pandas + matplotlib) or Excel.

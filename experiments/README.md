@@ -6,17 +6,17 @@ All experiments are saved inside `model/traffic.nlogox`. Every condition is repe
 
 | Experiment | Runs | Who | Output file |
 |---|---|---|---|
-| `E1_density_x_policy` | 30 densities × 3 policies × 50 = **4,500** | Leader | `data/E1_density_x_policy.csv` |
+| `E1_density_x_policy` | 40 car counts × 3 policies × 50 = **6,000** | Leader | `data/E1_density_x_policy.csv` |
 | `E2_slowdown_x_policy` | 6 `random-braking` × 3 policies × 50 = **900** | M2 | `data/E2_slowdown_x_policy.csv` |
 | `E3_driver_mix_x_policy` | 5 `percent-aggressive` × 3 policies × 50 = **750** | M3 | `data/E3_driver_mix_x_policy.csv` |
 | `E4_timeseries_by_policy` | 3 policies × 50 = **150** (metrics every 10 ticks) | M4 | `data/E4_timeseries_by_policy.csv` |
 | `TEST_quick` | 12 (smoke test, 400 ticks) | anyone | not committed |
 
-Rough run times on the Leader's laptop (6 threads): 180 runs ≈ 35 s, so E1 takes ≈ 15 min and the others take a few minutes each.
+Rough run times on the Leader's laptop (6 threads): 540 runs ≈ 42 s, so E1 takes ≈ 8 min and the others take 1–2 min each.
 
 ## Fixed settings (unless the experiment varies them)
 
-`city-size` 5 · `road-length` 9 · `number-of-cars` 200 (E2, E3: 150 · E4: 175) · `random-braking` 0.1 · `percent-aggressive` 20 · `percent-cautious` 20 (E3: 0) · `fixed-green-time` 30 · `smart-min-green` 10 · `smart-max-green` 60 · `same-run-again?` off
+`city-size` 3 · `road-length` 15 · `number-of-cars` 80 (E4: 110) · `random-braking` 0.1 · `percent-aggressive` 20 · `percent-cautious` 20 (E3: 0) · `fixed-green-time` 30 · `smart-min-green` 10 · `smart-max-green` 60 · `same-run-again?` off
 
 ## How to run (NetLogo app)
 
@@ -59,9 +59,10 @@ E4 columns (every 10 ticks): `avg-speed`, `pct-stopped`, `throughput`, `mean-que
 
 ## First results (5-run pilot sweep, for orientation only)
 
-- Throughput peaks at about 100 cars (density ≈ 0.24), then collapses. This is the **phase transition**.
-- In normal traffic (50–100 cars), adaptive and coordinated lights cut waiting per junction by about **40–45%** vs the fixed timer (e.g., 50 cars: 6.7–7.3 vs 12.5 ticks).
-- Near the tipping point the gap shrinks: at 150 cars all three are about equal.
-- Gridlock starts around 175–200 cars. At 175 cars, 1/5 coordinated runs froze vs 3/5 adaptive and 3/5 fixed. Past ~200 cars every method freezes.
+City: 3 × 3 blocks, roads 15 cells long (252 road cells for cars).
+- Throughput peaks at about 60 cars (density ≈ 0.23), then collapses. This is the **phase transition**.
+- In light traffic (20–40 cars), adaptive and coordinated lights cut waiting per junction by about **30–60%** vs the fixed timer (e.g., 20 cars: 5.5 vs 13.4 ticks).
+- The gap shrinks as traffic grows: at 60–80 cars the smart lights are only about 20% better.
+- Gridlock starts around 100–140 cars. At 120 cars, 4/5 fixed runs froze vs 1/5 adaptive and 2/5 coordinated. From 160 cars every method freezes.
 - So smart lights help a lot in normal traffic but cannot prevent gridlock once the roads have no free space. That is an important point for the governance discussion.
 - Removing cars after gridlock does **not** always clear it (hysteresis).

@@ -118,7 +118,7 @@ Learn: `update-metrics`, the reporters (`avg-speed`, `throughput`, `avg-wait`, `
 
 ## 6. Demo Slot 4 (about 3 min): Results
 
-1. (30 s) Experiments: 4 experiments, 6,300 runs, 50 per condition (show the BehaviorSpace window).
+1. (30 s) Experiments: 4 experiments, 7,800 runs, 50 per condition (show the BehaviorSpace window).
 2. (1.5 min) Fig. 1 fundamental diagram + Fig. 4 gridlock chart: where the tipping point is and how each policy shifts it.
 3. (1 min) Key numbers: "adaptive control reduced average wait by X% at density Y" (with CI).
 

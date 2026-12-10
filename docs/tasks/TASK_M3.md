@@ -67,10 +67,10 @@
 
 ### Experimental Design (1–1.5 pages)
 - Tool: NetLogo BehaviorSpace, table output, CSV.
-- **E1 — Density × Policy:** `number-of-cars` 10→300 step 10 × 3 policies × 50 runs = 4,500 runs.
-- **E2 — Driver randomness × Policy:** `random-braking` 0→0.5 step 0.1 × 3 policies × 50 runs at 150 cars = 900 runs.
-- **E3 — Driver mix × Policy:** `percent-aggressive` 0→80% × 3 policies × 50 runs at 150 cars = 750 runs.
-- **E4 — Time series:** 3 policies × 50 runs at 175 cars, metrics every 10 ticks = 150 runs.
+- **E1 — Density × Policy:** `number-of-cars` 5→200 step 5 × 3 policies × 50 runs = 6,000 runs.
+- **E2 — Driver randomness × Policy:** `random-braking` 0→0.5 step 0.1 × 3 policies × 50 runs at 80 cars = 900 runs.
+- **E3 — Driver mix × Policy:** `percent-aggressive` 0→80% × 3 policies × 50 runs at 80 cars = 750 runs.
+- **E4 — Time series:** 3 policies × 50 runs at 110 cars, metrics every 10 ticks = 150 runs.
 - Fixed parameters for each experiment (table).
 - Run length (1,000 ticks), warm-up (first 200 ticks ignored), metrics recorded.
 - Why **50 repetitions**: the model is stochastic, so we report mean ± 95% confidence interval.

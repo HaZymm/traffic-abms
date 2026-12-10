@@ -47,10 +47,10 @@
 
 ### Sun 13 Dec — Experiments + teaching
 - [ ] BehaviorSpace experiments (saved inside the .nlogox):
-  - **E1:** `number-of-cars` 10→300 step 10 × `traffic-light-method` × 50 repetitions (4,500 runs)
-  - **E2:** `random-braking` 0→0.5 step 0.1 × `traffic-light-method` × 50 repetitions at 150 cars (900 runs)
+  - **E1:** `number-of-cars` 5→200 step 5 × `traffic-light-method` × 50 repetitions (6,000 runs)
+  - **E2:** `random-braking` 0→0.5 step 0.1 × `traffic-light-method` × 50 repetitions at 80 cars (900 runs)
   - **E3:** `percent-aggressive` 0→80% × `traffic-light-method` × 50 repetitions (750 runs)
-  - **E4:** time series, 3 policies × 50 repetitions at 175 cars (150 runs)
+  - **E4:** time series, 3 policies × 50 repetitions at 110 cars (150 runs)
   - 1,000 ticks per run, 200-tick warm-up, table output.
 - [ ] Split the runs across the team's laptops: **Leader = E1, M2 = E2, M3 = E3, M4 = E4**. Each person commits their own CSVs to `data/` (see `experiments/README.md`).
 - [ ] Write `analysis/plot_results.py` (mean ± 95% CI, time series with error bands, flow-vs-density, bar charts per policy). Show M4 how to run it.
