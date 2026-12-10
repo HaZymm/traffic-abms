@@ -832,8 +832,8 @@ coordinated = adaptive + checks if the next road is full</note>
     <button x="155" y="248" height="45" disableUntilTicks="true" forever="true" kind="Observer" width="145" display="GO / PAUSE">go</button>
     <button x="305" y="248" height="45" disableUntilTicks="true" forever="false" kind="Observer" width="155" display="one step">go</button>
     <note x="5" y="303" backgroundDark="0" fontSize="13" width="455" markdown="false" height="20" textColorDark="-1" textColorLight="-16777216" backgroundLight="0">WATCH CLOSELY (change any time)</note>
-    <slider x="5" step="1" y="325" max="10" width="225" display="animation-speed" height="50" min="1" direction="Horizontal" default="4.0" variable="animation-speed"></slider>
-    <chooser x="235" y="325" height="60" variable="colour-cars-by" current="0" width="225" display="colour-cars-by">
+    <slider x="5" step="1" y="325" max="10" width="225" display="animation-speed" height="50" min="1" direction="Horizontal" default="3.0" variable="animation-speed"></slider>
+    <chooser x="235" y="325" height="60" variable="colour-cars-by" current="1" width="225" display="colour-cars-by">
       <choice type="string" value="speed"></choice>
       <choice type="string" value="driver type"></choice>
     </chooser>
@@ -904,7 +904,7 @@ ROADS are one-way: follow the white arrows (horizontal roads go right, vertical 
       </pen>
     </plot>
   </widgets>
-  <info><![CDATA[## WHAT IS IT? (in one minute)
+  <info>## WHAT IS IT? (in one minute)
 
 A small city full of cars. Every car is a simple "robot driver" that only looks at the road just in front of it and decides: speed up, or brake?
 
@@ -999,7 +999,7 @@ BehaviorSpace experiments (Tools → BehaviorSpace), 50 runs per setting, 1,000 
 - P. Varaiya, "Max pressure control of a network of signalized intersections," Transp. Res. Part C, vol. 36, pp. 177-195, 2013.
 - U. Wilensky, NetLogo. Center for Connected Learning and Computer-Based Modeling, Northwestern University, 1999.
 - The NetLogo Models Library "Traffic Grid" model was used as conceptual inspiration only; this model's code is original.
-]]></info>
+</info>
   <turtleShapes>
     <shape name="default" rotatable="true" editableColorIndex="0">
       <polygon color="-1920102913" filled="true" marked="true">
@@ -1008,6 +1008,12 @@ BehaviorSpace experiments (Tools → BehaviorSpace), 50 runs per setting, 1,000 
         <point x="150" y="205"></point>
         <point x="260" y="250"></point>
       </polygon>
+    </shape>
+    <shape name="building" rotatable="false" editableColorIndex="0">
+      <rectangle endX="285" startY="15" marked="true" color="-1920102913" endY="285" startX="15" filled="true"></rectangle>
+      <rectangle endX="285" startY="15" marked="false" color="1347440895" endY="285" startX="15" filled="false"></rectangle>
+      <rectangle endX="255" startY="45" marked="false" color="1347440895" endY="255" startX="45" filled="false"></rectangle>
+      <rectangle endX="235" startY="65" marked="false" color="1852730111" endY="115" startX="175" filled="true"></rectangle>
     </shape>
     <shape name="car-top" rotatable="true" editableColorIndex="0">
       <rectangle endX="90" startY="65" marked="false" color="255" endY="110" startX="70" filled="true"></rectangle>
@@ -1044,22 +1050,6 @@ BehaviorSpace experiments (Tools → BehaviorSpace), 50 runs per setting, 1,000 
       <circle x="95" y="30" marked="false" color="-1002241" diameter="22" filled="true"></circle>
       <circle x="183" y="30" marked="false" color="-1002241" diameter="22" filled="true"></circle>
     </shape>
-    <shape name="traffic-light" rotatable="false" editableColorIndex="0">
-      <rectangle endX="235" startY="40" marked="false" color="673720575" endY="260" startX="65" filled="true"></rectangle>
-      <rectangle endX="235" startY="40" marked="false" color="-1" endY="260" startX="65" filled="false"></rectangle>
-      <circle x="85" y="85" marked="true" color="-1920102913" diameter="130" filled="true"></circle>
-    </shape>
-    <shape name="building" rotatable="false" editableColorIndex="0">
-      <rectangle endX="285" startY="15" marked="true" color="-1920102913" endY="285" startX="15" filled="true"></rectangle>
-      <rectangle endX="285" startY="15" marked="false" color="1347440895" endY="285" startX="15" filled="false"></rectangle>
-      <rectangle endX="255" startY="45" marked="false" color="1347440895" endY="255" startX="45" filled="false"></rectangle>
-      <rectangle endX="235" startY="65" marked="false" color="1852730111" endY="115" startX="175" filled="true"></rectangle>
-    </shape>
-    <shape name="tree" rotatable="false" editableColorIndex="0">
-      <circle x="30" y="30" marked="true" color="-1920102913" diameter="240" filled="true"></circle>
-      <circle x="30" y="30" marked="false" color="677062911" diameter="240" filled="false"></circle>
-      <circle x="105" y="90" marked="false" color="677062911" diameter="60" filled="false"></circle>
-    </shape>
     <shape name="road-arrow" rotatable="true" editableColorIndex="0">
       <polygon color="-1920102913" filled="true" marked="true">
         <point x="150" y="30"></point>
@@ -1070,6 +1060,16 @@ BehaviorSpace experiments (Tools → BehaviorSpace), 50 runs per setting, 1,000 
         <point x="120" y="150"></point>
         <point x="60" y="150"></point>
       </polygon>
+    </shape>
+    <shape name="traffic-light" rotatable="false" editableColorIndex="0">
+      <rectangle endX="235" startY="40" marked="false" color="673720575" endY="260" startX="65" filled="true"></rectangle>
+      <rectangle endX="235" startY="40" marked="false" color="-1" endY="260" startX="65" filled="false"></rectangle>
+      <circle x="85" y="85" marked="true" color="-1920102913" diameter="130" filled="true"></circle>
+    </shape>
+    <shape name="tree" rotatable="false" editableColorIndex="0">
+      <circle x="30" y="30" marked="true" color="-1920102913" diameter="240" filled="true"></circle>
+      <circle x="30" y="30" marked="false" color="677062911" diameter="240" filled="false"></circle>
+      <circle x="105" y="90" marked="false" color="677062911" diameter="60" filled="false"></circle>
     </shape>
   </turtleShapes>
   <linkShapes>

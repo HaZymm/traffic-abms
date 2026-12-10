@@ -41,11 +41,15 @@ E4 also has avg-speed, pct-stopped, throughput, mean-queue, max-queue and avg-wa
 
 For the charts we use the mean with a 95% confidence interval (mean ± 1.96 × SD / √50). When a run is gridlocked almost no car crosses a junction, so delay-per-crossing gets huge. For delay we only use runs that did not gridlock, and show the gridlocked ones in a separate "% of runs gridlocked" chart.
 
-## Early results (pilot, 5 runs each)
+## Results (50 runs per condition)
 
-- Traffic flows well up to about 60 cars, starts jamming around 100, and gridlocks between 120 and 140. From 160 cars every run freezes.
-- With light traffic the adaptive and coordinated lights cut waiting by 30 to 60% compared with the fixed timer. At 60 to 80 cars the gain drops to about 20%.
-- At 120 cars the fixed lights froze in 4 of 5 runs, adaptive in 1 and coordinated in 2.
-- Taking cars away after a gridlock often does not clear it.
+Full tables are in [analysis/results_summary.md](../analysis/results_summary.md) and the charts are in `figures/`. To redo them: `python analysis/plot_results.py`.
 
-So smart lights help a lot in normal traffic but can't stop gridlock once the roads are full. The full 50-run results will replace these numbers.
+- Flow peaks at 60 to 65 cars. More than half the runs gridlock from 125 to 130 cars, and all 50 runs freeze by 150 to 165 cars.
+- Smart lights halve the waiting at junctions in light traffic (20 cars: 11.6 ticks fixed vs about 5.7 adaptive or coordinated).
+- The gain is gone at 80 cars, and at 100 cars smart lights cause about 15% more delay than fixed.
+- Smart lights do not delay gridlock. Near the tipping point they freeze as often as fixed or more (140 cars: fixed 78%, adaptive 82%, coordinated 92%).
+- Random braking matters most: at 80 cars, going from 0 to 0.5 cuts speed from about 26% to 2% of top speed, whatever the light method.
+- More aggressive drivers make traffic faster (the model has no crashes, so that is the only effect it can show).
+
+Note: the E4 file has a row for every tick (about 30 MB). The chart only uses every 10th tick.
