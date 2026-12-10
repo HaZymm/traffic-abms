@@ -29,17 +29,18 @@ Traffic lights are the **governance mechanism**. We compare three control polici
 
 ## How to run
 
-1. Install **[NetLogo 6.4](https://ccl.northwestern.edu/netlogo/download.shtml)**.
-2. Open `model/traffic.nlogo`.
+1. Install **[NetLogo 7.0.4](https://ccl.northwestern.edu/netlogo/download.shtml)**.
+2. Open `model/traffic.nlogox`.
 3. Set the sliders, press **setup**, then **go**.
-4. Experiments: **Tools → BehaviorSpace**, choose an experiment, run with "Table output" and save the CSV into `data/`.
+4. Change sliders, the `control-policy` chooser and the intervention buttons **while it runs**.
+5. Experiments: see [`experiments/README.md`](experiments/README.md).
 
-*(The model file will be added by the Leader. Status: in progress.)*
+The model's **Info** tab explains every rule, slider and metric.
 
 ## Folder layout
 
 ```
-model/            NetLogo model (.nlogo) — Leader only
+model/            NetLogo model (.nlogox) — Leader only
 experiments/      BehaviorSpace notes and settings
 data/             Experiment CSV results (everyone commits their runs)
 analysis/         Chart / statistics script
@@ -60,7 +61,7 @@ Using **GitHub Desktop** is the easiest way:
 5. Commit **small and often**, at least once a day. Your commit history counts towards the marks.
 
 Rules:
-- Only edit your own files. Don't edit `model/traffic.nlogo`; tell the Leader about bugs in the group chat.
+- Only edit your own files. Don't edit `model/traffic.nlogox`; tell the Leader about bugs in the group chat.
 - If GitHub Desktop says there is a conflict, stop and message the Leader.
 
 ## Credits

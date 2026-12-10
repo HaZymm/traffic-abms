@@ -22,7 +22,7 @@ Our topic is **not one of the 3 listed challenges** (Microgrid, Epidemic, Flash 
 
 | # | Deliverable | What it needs | Marks |
 |---|-------------|---------------|-------|
-| 1 | **NetLogo model (.nlogo)** | Heterogeneous agent breeds, local sensing loops, spatial topology (road grid), stochastic updates. Clean modular procedures. **Version-controlled on Git with regular commits from every member.** | Report rubric C2 (12) |
+| 1 | **NetLogo model (.nlogox)** | Heterogeneous agent breeds, local sensing loops, spatial topology (road grid), stochastic updates. Clean modular procedures. **Version-controlled on Git with regular commits from every member.** | Report rubric C2 (12) |
 | 2 | **Parameter sweeps** | BehaviorSpace, **≥ 50 runs per condition**, **≥ 2 independent control variables**, CSV export. Must find tipping points / phase transitions. | C3 (10) |
 | 3 | **Technical report** | (a) Conceptual model & agent specs · (b) Environment & spatial topology · (c) Emergence analysis with charts + **confidence intervals** · (d) Governance evaluation. IEEE citations. | C1 (10), C4 (10), C5 (8) |
 | 4 | **15-min live demo & defense** | Run model live, change sliders at runtime, explain code (tick scheduling, state variables), **every member must edit code live** when asked. | 50 raw marks |
@@ -34,7 +34,7 @@ Our topic is **not one of the 3 listed challenges** (Microgrid, Epidemic, Flash 
 ## 2. Model design (draft)
 
 ### 2.1 Environment / spatial topology
-- Grid road network: configurable `grid-size-x` × `grid-size-y` intersections (e.g., 5×5).
+- Grid road network: `grid-size` × `grid-size` blocks (default 5×5), each block `block-length` patches (default 9).
 - Road patches vs. non-road patches; intersection patches hold a traffic light.
 - Lanes: horizontal roads (eastbound) and vertical roads (southbound); world wraps (torus) so cars circulate. *(Optional stretch: two-way roads.)*
 
@@ -73,9 +73,9 @@ Our topic is **not one of the 3 listed challenges** (Microgrid, Epidemic, Flash 
 - % cars stopped · Max / average queue length · Gridlock flag (e.g., > 90% stopped for 50 ticks)
 
 ### 2.5 Interface (needed for live demo)
-- Sliders: `num-cars`, `p-slowdown`, `%-aggressive`, `%-cautious`, `cycle-length`, `min-green`, `max-green`, grid size
+- Sliders: `num-cars`, `p-slowdown`, `pct-aggressive`, `pct-cautious`, `cycle-length`, `min-green`, `max-green`, grid size
 - Chooser: `control-policy` (fixed / adaptive / coordinated)
-- Buttons: `setup`, `go`, `go-once`, **runtime intervention buttons** (e.g., "Block a road", "Rush-hour surge", switch policy mid-run)
+- Buttons: `setup`, `go`, `step`, **runtime intervention buttons** ("rush hour +", "rush hour -", "cause incident (breakdown)", switch policy mid-run)
 - Plots: avg speed vs time, queue length vs time, flow vs density
 
 ---
@@ -84,9 +84,10 @@ Our topic is **not one of the 3 listed challenges** (Microgrid, Epidemic, Flash 
 
 | Experiment | Independent variables | Runs |
 |---|---|---|
-| **E1 — Density × Policy** (main) | `num-cars` = 50, 100, … 400 (8 levels) × `control-policy` (3) | 8 × 3 × **50** = 1,200 |
-| **E2 — Driver behaviour × Policy** | `p-slowdown` = 0, 0.1, … 0.5 (6) × `control-policy` (3), fixed density | 6 × 3 × **50** = 900 |
-| E3 — Driver mix (optional) | `%-aggressive` = 0–60% × policy | if time allows |
+| **E1 — Density × Policy** (main) | `num-cars` = 10, 20, … 300 (30 levels) × `control-policy` (3) | 30 × 3 × **50** = 4,500 |
+| **E2 — Driver behaviour × Policy** | `p-slowdown` = 0, 0.1, … 0.5 (6) × `control-policy` (3), 150 cars | 6 × 3 × **50** = 900 |
+| **E3 — Driver mix × Policy** | `pct-aggressive` = 0, 20, … 80% × policy, 150 cars | 5 × 3 × **50** = 750 |
+| **E4 — Time series** | 3 policies at 175 cars, metrics every 10 ticks | 3 × **50** = 150 |
 
 - Each run: e.g., 1,000 ticks, record metrics every tick (or final + averages after warm-up of 200 ticks).
 - Export CSV ("table" output) → analyse in Python (pandas + matplotlib) or Excel.
@@ -139,7 +140,7 @@ The rubric checks two things that hurt a "one person codes" team:
 ### GitHub repo layout
 ```
 traffic-abms/
-├── model/traffic.nlogo          ← Leader only
+├── model/traffic.nlogox          ← Leader only
 ├── experiments/                 ← BehaviorSpace setup notes
 ├── data/                        ← CSV results (everyone commits their runs)
 ├── analysis/                    ← chart script (Leader) 
@@ -155,7 +156,7 @@ traffic-abms/
 
 | Date | Leader (code) | Members (report) | Checkpoint |
 |---|---|---|---|
-| **Thu 10 Dec** | Get lecturer approval · create GitHub repo · invite members · share plan | Accept repo invite · install NetLogo 6.4 · read spec + plan · start reading sources | Kick-off meeting (30 min) |
+| **Thu 10 Dec** | Get lecturer approval · create GitHub repo · invite members · share plan | Accept repo invite · install NetLogo 7.0.4 · read spec + plan · start reading sources | Kick-off meeting (30 min) |
 | **Fri 11 Dec** | Roads environment + car agents working (phantom jams visible) | M2: Intro + Related Work draft · M3: (b) draft outline · M4: learn BehaviorSpace + chart tool | — |
 | **Sat 12 Dec** | Traffic lights + 3 policies + metrics + plots · **Model v1 to team (evening)** | Everyone: play with Model v1, note behaviour/screenshots · M2: (a) draft | Meeting: model v1 review |
 | **Sun 13 Dec** | BehaviorSpace experiments set up · chart script · **code walkthrough for team (1 hr)** | Each member runs their share of experiments, commits CSVs · M3: Experimental Design | Code walkthrough |

@@ -26,7 +26,7 @@
 - [ ] Invite M2, M3, M4 as collaborators. Add a `README.md` with the title, members, and how to run.
 - [ ] Share `PROJECT_PLAN.md` + task files in the group chat.
 - [ ] 30-min kick-off meeting: walk through the plan, deadlines, and the "everyone must tweak code live" rule.
-- [ ] Commit the first empty `model/traffic.nlogo` with the interface sliders laid out.
+- [ ] Commit the first empty `model/traffic.nlogox` with the interface sliders laid out.
 
 ### Fri 11 Dec — Environment + cars
 - [ ] `setup-roads`: grid of roads and intersections (`road?`, `intersection?`, `direction` patch variables). Grid size from sliders.
@@ -42,15 +42,17 @@
   - `coordinated` (if time allows): also reads neighbour lights' queues
 - [ ] `update-metrics` + reporters: `avg-speed`, `throughput`, `avg-wait`, `pct-stopped`, `max-queue`, `gridlocked?`
 - [ ] Plots: speed vs. time, queue vs. time, flow vs. density. Monitors for every metric.
-- [ ] Runtime intervention buttons: "Block road", "Rush-hour surge", policy switch during a run.
+- [ ] Runtime intervention buttons: "rush hour +", "rush hour -", "cause incident", policy switch during a run.
 - [ ] **Evening: push Model v1, tag `v0.1`, tell the team to download and play with it.**
 
 ### Sun 13 Dec — Experiments + teaching
-- [ ] BehaviorSpace experiments (saved inside the .nlogo):
-  - **E1:** `num-cars` 50→400 step 50 × `control-policy` × 50 repetitions (1,200 runs)
-  - **E2:** `p-slowdown` 0→0.5 step 0.1 × `control-policy` × 50 repetitions (900 runs)
+- [ ] BehaviorSpace experiments (saved inside the .nlogox):
+  - **E1:** `num-cars` 10→300 step 10 × `control-policy` × 50 repetitions (4,500 runs)
+  - **E2:** `p-slowdown` 0→0.5 step 0.1 × `control-policy` × 50 repetitions at 150 cars (900 runs)
+  - **E3:** `pct-aggressive` 0→80% × `control-policy` × 50 repetitions (750 runs)
+  - **E4:** time series, 3 policies × 50 repetitions at 175 cars (150 runs)
   - 1,000 ticks per run, 200-tick warm-up, table output.
-- [ ] Split the runs across the team's laptops (suggestion: M2 = fixed, M3 = adaptive, M4 = coordinated). Each person commits their own CSVs to `data/`.
+- [ ] Split the runs across the team's laptops: **Leader = E1, M2 = E2, M3 = E3, M4 = E4**. Each person commits their own CSVs to `data/` (see `experiments/README.md`).
 - [ ] Write `analysis/plot_results.py` (mean ± 95% CI, time series with error bands, flow-vs-density, bar charts per policy). Show M4 how to run it.
 - [ ] **1-hour code walkthrough** with the team. Assign adopted modules: M2 = cars, M3 = lights, M4 = metrics/BehaviorSpace.
 
@@ -69,7 +71,7 @@
 - [ ] Prepare a backup: model on a USB drive + a second laptop with NetLogo installed.
 
 ### Wed 16 Dec — Submit + defend
-- [ ] Submit report (PDF) + GitHub link / .nlogo file.
+- [ ] Submit report (PDF) + GitHub link / .nlogox file.
 - [ ] Open NetLogo before the demo starts, model loaded, `setup` pressed.
 
 ---
@@ -78,7 +80,7 @@
 
 | Section | Contents | Length |
 |---|---|---|
-| **Implementation & Code Architecture** | NetLogo 6.4. Breeds and their variables (table). Procedure list with one-line purpose. **Tick schedule** (what happens each tick, in order, and why: lights before cars). Data structures (patch variables, agentsets). Stochastic elements. Git workflow + commit summary. Screenshot of the interface. | 2–3 pages |
+| **Implementation & Code Architecture** | NetLogo 7.0.4. Breeds and their variables (table). Procedure list with one-line purpose. **Tick schedule** (what happens each tick, in order, and why: lights before cars). Data structures (patch variables, agentsets). Stochastic elements. Git workflow + commit summary. Screenshot of the interface. | 2–3 pages |
 | **Appendix** | Full code listing (or link), BehaviorSpace experiment settings, Git log screenshot, **member contribution table**, lecturer approval note. | as needed |
 | **Final edit** | Consistent tone and terms. Figures numbered and cited in the text. IEEE references. Cover page, table of contents. Page limit if the lecturer set one. | — |
 

@@ -22,7 +22,7 @@
 ## 2. Daily checklist
 
 ### Thu 10 Dec
-- [ ] Accept the GitHub invite. Install **NetLogo 6.4** and GitHub Desktop (or Git).
+- [ ] Accept the GitHub invite. Install **NetLogo 7.0.4** and GitHub Desktop (or Git).
 - [ ] Read the spec (especially rubric rows C3 "Parameter Sweeps" and C4 "Emergence Analysis & Policy Evaluation") and `PROJECT_PLAN.md`.
 - [ ] Read about adaptive traffic lights: Gershenson (self-organizing lights) and Varaiya (max-pressure). See M2's reference list.
 
@@ -36,7 +36,7 @@
 
 ### Sun 13 Dec
 - [ ] Attend the **code walkthrough**. Make sure you understand `update-lights` line by line.
-- [ ] Run your share of the experiments (likely the **adaptive** policy runs). Commit the CSVs to `data/`.
+- [ ] Run your share of the experiments (**E3_driver_mix_x_policy**, see `experiments/README.md`). Commit the CSVs to `data/`.
 - [ ] Write **Experimental Design** (BehaviorSpace settings come from the Leader).
 
 ### Mon 14 Dec
@@ -57,7 +57,7 @@
 ## 3. Your report sections
 
 ### (b) Environment & Spatial Topology Setup (1.5–2 pages)
-- World size, patch = road cell, how the road grid is built (`grid-size-x`, `grid-size-y`).
+- World size, patch = road cell, how the road grid is built (`grid-size`, `block-length`).
 - Road direction (eastbound / southbound), wrapping world (torus): why we use it (constant number of cars, no entry/exit effects).
 - Intersections and where lights sit; what a car "sees" (vision distance).
 - Time: 1 tick = one simulation step; what happens in each tick (get the order from the Leader).
@@ -67,8 +67,10 @@
 
 ### Experimental Design (1–1.5 pages)
 - Tool: NetLogo BehaviorSpace, table output, CSV.
-- **E1 — Density × Policy:** `num-cars` 50→400 step 50 × 3 policies × 50 runs = 1,200 runs.
-- **E2 — Driver randomness × Policy:** `p-slowdown` 0→0.5 step 0.1 × 3 policies × 50 runs = 900 runs.
+- **E1 — Density × Policy:** `num-cars` 10→300 step 10 × 3 policies × 50 runs = 4,500 runs.
+- **E2 — Driver randomness × Policy:** `p-slowdown` 0→0.5 step 0.1 × 3 policies × 50 runs at 150 cars = 900 runs.
+- **E3 — Driver mix × Policy:** `pct-aggressive` 0→80% × 3 policies × 50 runs at 150 cars = 750 runs.
+- **E4 — Time series:** 3 policies × 50 runs at 175 cars, metrics every 10 ticks = 150 runs.
 - Fixed parameters for each experiment (table).
 - Run length (1,000 ticks), warm-up (first 200 ticks ignored), metrics recorded.
 - Why **50 repetitions**: the model is stochastic, so we report mean ± 95% confidence interval.
@@ -84,7 +86,7 @@
 4. **When does governance fail?** At very high density, every policy probably gridlocks. Explain why (no space to clear queues = spillback).
 5. **Trade-offs:** adaptive may starve the low-traffic direction; fixed is predictable; coordinated needs communication.
 6. Link to the spec's "circuit breaker" idea: lights are a **social law** that restricts agents to prevent system breakdown.
-7. Runtime interventions (block road, rush-hour surge): how each policy recovers.
+7. Runtime interventions (cause incident, rush hour +/−): how each policy recovers. Note: removing cars after gridlock does **not** always clear it (hysteresis).
 
 > Rubric for Exemplary: "Profound critical evaluation of micro-macro feedback loops; evaluates policy/governance interventions rigorously."
 
@@ -101,8 +103,8 @@ Learn these procedures: `setup-lights`, `update-lights` (and the helper procedur
 **Practise these live tweaks:**
 1. Change `cycle-length` / `min-green` / `max-green` defaults.
 2. Switch `control-policy` while the model is running and explain what changes.
-3. Change how far a light looks to count its queue.
-4. Add a yellow phase (or change its length, if one exists).
+3. Make adaptive lights count **all** cars on the incoming road, not just stopped ones (`sense-queues`).
+4. Change the yellow phase length (`yellow-time` in `set-constants`).
 5. Make adaptive lights switch only when one queue is X cars longer than the other.
 
 **Likely examiner questions (prepare answers):**
@@ -118,7 +120,7 @@ Learn these procedures: `setup-lights`, `update-lights` (and the helper procedur
 
 1. (30 s) The 3 policies in one sentence each.
 2. (1.5 min) **Live:** medium-high density with `fixed` → queues build up. Switch to `adaptive` during the run → queues shrink. Point at the queue plot and wait-time monitor.
-3. (1 min) **Live intervention:** press "Block road" or "Rush-hour surge" and show how the system recovers.
+3. (1 min) **Live intervention:** press "cause incident" or "rush hour +" and show how the system recovers.
 4. (1 min) Show `update-lights` in the Code tab and explain the switching rule.
 
 ---

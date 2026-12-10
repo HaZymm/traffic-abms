@@ -24,7 +24,7 @@
 ## 2. Daily checklist
 
 ### Thu 10 Dec
-- [ ] Accept the GitHub invite. Install **NetLogo 6.4** and GitHub Desktop (or Git).
+- [ ] Accept the GitHub invite. Install **NetLogo 7.0.4** and GitHub Desktop (or Git).
 - [ ] Read the spec (rubric rows C3, C4, **C5 Data Visualization**) and `PROJECT_PLAN.md`.
 - [ ] Check whether Python works on your laptop (`python --version`; `pip install pandas matplotlib`). If not, plan to use Excel.
 
@@ -38,7 +38,7 @@
 
 ### Sun 13 Dec
 - [ ] Attend the **code walkthrough**. Focus on `update-metrics`, the reporters and the BehaviorSpace setup.
-- [ ] Run your share of the experiments (likely the **coordinated** policy runs). Commit the CSVs to `data/`.
+- [ ] Run your share of the experiments (**E4_timeseries_by_policy**, see `experiments/README.md`). Commit the CSVs to `data/`.
 - [ ] Run the Leader's `analysis/plot_results.py` on the first CSVs. Check the charts look right.
 
 ### Mon 14 Dec
@@ -102,7 +102,7 @@ Learn: `update-metrics`, the reporters (`avg-speed`, `throughput`, `avg-wait`, `
 
 **Practise these live tweaks:**
 1. Add a new monitor (e.g., number of aggressive drivers stopped).
-2. Change the gridlock rule (e.g., 90% → 80% stopped).
+2. Change the gridlock rule (`gridlock-threshold` in `set-constants`, e.g., 95% → 90%).
 3. Add a new pen to a plot.
 4. Edit a BehaviorSpace experiment: change the repetitions or add a new value to a variable.
 5. Add a new reporter to the BehaviorSpace metrics list.
@@ -118,7 +118,7 @@ Learn: `update-metrics`, the reporters (`avg-speed`, `throughput`, `avg-wait`, `
 
 ## 6. Demo Slot 4 (about 3 min): Results
 
-1. (30 s) Experiments: 2 sweeps, 2,100 runs, 50 per condition (show the BehaviorSpace window).
+1. (30 s) Experiments: 4 experiments, 6,300 runs, 50 per condition (show the BehaviorSpace window).
 2. (1.5 min) Fig. 1 fundamental diagram + Fig. 4 gridlock chart: where the tipping point is and how each policy shifts it.
 3. (1 min) Key numbers: "adaptive control reduced average wait by X% at density Y" (with CI).
 

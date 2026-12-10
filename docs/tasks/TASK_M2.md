@@ -23,7 +23,7 @@
 ## 2. Daily checklist
 
 ### Thu 10 Dec
-- [ ] Accept the GitHub invite. Install **NetLogo 6.4** and GitHub Desktop (or Git).
+- [ ] Accept the GitHub invite. Install **NetLogo 7.0.4** and GitHub Desktop (or Git).
 - [ ] Read the project spec (all 4 pages, especially the rubric) and `PROJECT_PLAN.md`.
 - [ ] Find and skim the sources in §5. Start the reference list in `report/sections/references.md`.
 
@@ -36,7 +36,7 @@
 
 ### Sun 13 Dec
 - [ ] Attend the **code walkthrough**. Ask questions until you understand `move-cars` line by line.
-- [ ] Run your share of the experiments (Leader assigns: likely the **fixed** policy runs). Commit the CSVs to `data/`.
+- [ ] Run your share of the experiments (**E2_slowdown_x_policy**, see `experiments/README.md`). Commit the CSVs to `data/`.
 
 ### Mon 14 Dec
 - [ ] Finish **Section (a)** + **Abstract** (write the abstract after seeing M4's results).
