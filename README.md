@@ -1,66 +1,48 @@
 # Traffic ABMS
 
-**Agent-Based Simulation of Emergent Traffic Congestion and Adaptive Traffic Light Governance Using NetLogo**
+Agent-Based Simulation of Emergent Traffic Congestion and Adaptive Traffic Light Governance Using NetLogo
 
-ISP623 Autonomous Agents · Group Project (30%) · Due **Wednesday, 16 Dec 2026**
+Group project for ISP623 Autonomous Agents (Dec 2026).
 
-| Member | Role |
-|---|---|
-| M1 (Leader) | Model, experiments, charts, final report editing |
-| M2 | Introduction, Related Work, Abstract, Conclusion, references, slide deck |
-| M3 | (a) Conceptual Model, (b) Environment, Limitations, screenshots |
-| M4 | (c) Emergence Analysis, (d) Governance Evaluation, results table |
+## About
 
-Full plan: [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) · Task sheets: [`docs/tasks/`](docs/tasks/)
+We built a small city in NetLogo. Each car is a driver agent that can only see a few cells ahead. Every tick it checks the space in front, then speeds up, brakes, or sometimes brakes for no reason. There are three kinds of drivers: cautious, normal and aggressive.
 
----
+Nothing in the code tells a jam to form. Jams, stop-and-go waves and gridlock come out of the drivers' own choices once the roads get busy.
 
-## What the model does
+The traffic lights are our way of controlling the city. You can pick one of three methods:
 
-Cars on a road grid are autonomous agents with three driver types (cautious, normal, aggressive). Each tick they **sense** the car and traffic light ahead, **decide** to accelerate or brake (with a random slowdown chance), and **act** by moving. Traffic jams, stop-and-go waves and gridlock **emerge** from these local rules; nothing in the code tells a jam to form.
+- fixed: changes every 30 ticks no matter what
+- adaptive: works like a sensor light, stays green while cars are still coming
+- coordinated: adaptive, but it also asks the next junction if the road ahead is full, and won't send cars into a full road
 
-Traffic lights are the **governance mechanism**. We compare three control policies:
+We then run each method many times with more and more cars to see which one keeps the city moving longest.
 
-| Policy | Rule |
-|---|---|
-| `fixed` | Switch every `fixed-green-time` ticks (baseline) |
-| `adaptive` | Like a sensor-controlled light: stays green while cars keep arriving, switches when none are coming and someone waits (within `smart-min-green` / `smart-max-green`) |
-| `coordinated` | Adaptive, plus each light receives a message from the next light about how full the road ahead is, and never sends cars into a full road |
+## Running it
 
-## How to run
+You need NetLogo 7.0.4.
 
-1. Install **[NetLogo 7.0.4](https://ccl.northwestern.edu/netlogo/download.shtml)**.
-2. Open `model/traffic.nlogox`.
-3. Set the sliders, press **setup**, then **go**.
-4. Change sliders, the `traffic-light-method` chooser and the intervention buttons **while it runs**.
-5. To study it slowly: lower `animation-speed`, press **Follow one car** (the box on the right says what that driver is doing and why), and turn on `show-queue-numbers?`.
-6. Experiments: see [`experiments/README.md`](experiments/README.md).
+1. Open `model/traffic.nlogox`.
+2. Pick the number of cars and a light method, then press SETUP and GO.
+3. You can change things while it runs, like adding rush hour cars or causing a breakdown.
+4. To watch slowly, turn down `animation-speed` and press Follow one car.
 
-The model's **Info** tab explains every rule, slider and metric.
+The Info tab in the model explains the rules and every slider. The experiments are described in [experiments/README.md](experiments/README.md).
 
-## Folder layout
+## Folders
 
 ```
-model/            NetLogo model (.nlogox) — Leader only
-experiments/      BehaviorSpace notes and settings
-data/             Experiment CSV results (everyone commits their runs)
-analysis/         Chart / statistics script
-figures/          Final charts for the report (PNG)
-report/sections/  Each member's report section drafts (.md)
-slides/           Presentation slides
-docs/             Project plan and task sheets
+model/            the NetLogo model
+experiments/      notes on the BehaviorSpace experiments
+data/             experiment results (CSV)
+analysis/         script that makes the charts
+figures/          charts used in the report
+report/sections/  report sections
+slides/           presentation slides
 ```
 
-## How to contribute (for report writers)
+## References
 
-No software needed:
-
-1. Write your section in the shared Google Doc.
-2. When it's finished, open this repo on github.com → `report/sections/` → **Add file → Upload files**.
-3. Upload your section (.docx or .md) and write a short message, e.g. `Add introduction` → **Commit changes**.
-
-Do this once per finished section; your commits count towards the marks. Don't edit `model/traffic.nlogox`; tell the Leader about bugs in the group chat.
-
-## Credits
-
-Built with NetLogo [Wilensky, 1999]. Car-following rules are based on the Nagel–Schreckenberg model [Nagel & Schreckenberg, 1992]. The NetLogo Models Library "Traffic Grid" model was used as conceptual inspiration only; all code in this repository is our own.
+- U. Wilensky, NetLogo, Northwestern University, 1999.
+- K. Nagel and M. Schreckenberg, "A cellular automaton model for freeway traffic", 1992. Our random braking rule comes from this model.
+- We looked at the Traffic Grid model in the NetLogo Models Library for ideas. The code here is our own.
