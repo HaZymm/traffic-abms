@@ -111,66 +111,63 @@ Our topic is **not one of the 3 listed challenges** (Microgrid, Epidemic, Flash 
 
 ---
 
-## 5. Role split (confirmed)
+## 5. Role split (convenience first, not equal)
 
-**Leader writes all the code.** Members 2–4 write the report. Report sections and demo slots are divided across all 4 people.
+The work is split so each person does what fits them, not the same amount.
 
-| Member | Role | Report sections | Demo slot | Code part they must be able to explain and tweak live |
+| Member | Role | Report sections | Uses NetLogo? | Demo slot |
 |---|---|---|---|---|
-| **M1 (Leader)** | Sole developer, project manager, final editor | Implementation & Code Architecture, Appendix, final edit | Slot 2: architecture & tick schedule | Everything (backup for all) |
-| **M2** | Report writer: concept & agents | Abstract, Introduction, Related Work, **(a)** Conceptual Model & Agent Specs, References | Slot 1: problem + car agents + phantom jam | Car procedures (`setup-cars`, `move-cars`) |
-| **M3** | Report writer: environment & governance | **(b)** Environment & Topology, Experimental Design, **(d)** Governance Evaluation, Limitations | Slot 3: live policy switching + interventions | Traffic-light procedures (`setup-lights`, `update-lights`) |
-| **M4** | Report writer: data & emergence | Data analysis & all charts, **(c)** Emergent Phenomena Analysis, Conclusion, formatting | Slot 4: experiment results & charts | Metrics, plots, BehaviorSpace setup |
+| **M1 (Leader)** | Developer · experiments · charts · final editor | Experimental Design, Implementation & Code Architecture, Appendix, compile + format | Yes (everything) | Slot 3: how the code works (~4 min) |
+| **M2** | Writer and researcher · references · slide deck | Abstract, Introduction, Related Work, Conclusion, IEEE references | Only to practise the demo | Slot 1: the problem (~2 min) |
+| **M3** | Model describer · screenshots | (a) Conceptual Model & Agents, (b) Environment, Limitations | Watch + screenshots | Slot 2: the city and its agents, live (~3 min) |
+| **M4** | Results analyst | (c) Emergence Analysis, (d) Governance Evaluation, results table, chart captions | Demo only | Slot 4: make gridlock live + results (~4 min) |
 
-### Risk: the rubric marks team code ownership
-The rubric checks two things that hurt a "one person codes" team:
-- **Demo C4 (10 marks):** "One student dominates… team cannot execute requested live adjustments; lack of code ownership" is the Unsatisfactory band. **Every member must edit code live** when the examiner asks.
-- **Report C2:** "comprehensive Git commit history".
+Q&A (~2 min): everyone. Let the person whose topic it is answer first.
 
-**Mitigation (built into the task files):**
-1. Each member **adopts one code module** to explain and practise live tweaks on (see table above). The Leader runs a 1-hour code walkthrough on 13 Dec.
-2. Each member **commits their own work to GitHub**: report section drafts (`report/sections/*.md`), their share of BehaviorSpace CSV runs (`data/`), and chart files (`figures/`). This gives everyone a visible commit history.
-3. Each member runs part of the BehaviorSpace experiments on their own laptop, so they know how the experiments work.
+**What makes it convenient:**
+- The Leader runs **all** experiments and makes **all** charts. It takes about 12 minutes on his laptop, so nobody else needs to learn BehaviorSpace or Python.
+- Everyone writes in **one shared Google Doc** (one heading per section).
+- GitHub needs no software: members upload a copy of their finished section on github.com (**Add file → Upload files**), which gives each person their own commits.
 
-### Planned code names (Leader confirms in the repo README once code exists)
-- Sliders/chooser: `number-of-cars`, `random-braking`, `percent-aggressive`, `percent-cautious`, `traffic-light-method`, `fixed-green-time`, `smart-min-green`, `smart-max-green`
-- Breeds: `cars` (with `driver-type`), `lights`
-- Procedures: `setup` → `setup-roads`, `setup-lights`, `setup-cars` · `go` → `update-lights` → `move-cars` → `update-metrics` → `tick`
+### Still required by the rubric
+- **Demo C4 (10 marks):** every member must make a small live change when asked. Each task sheet has **3 easy tweaks** to practise.
+- **Report C2:** a Git commit history. The members' uploads cover their part.
+- The Leader's **1-hour code walkthrough** (Sat 12 Dec, recorded) is how everyone learns enough to answer questions.
 
 ### GitHub repo layout
 ```
 traffic-abms/
-├── model/traffic.nlogox          ← Leader only
-├── experiments/                 ← BehaviorSpace setup notes
-├── data/                        ← CSV results (everyone commits their runs)
-├── analysis/                    ← chart script (Leader) 
-├── figures/                     ← exported charts (M4)
-├── report/sections/             ← each member's section drafts (.md)
-├── slides/
-└── README.md
+├── model/traffic.nlogox          ← the model (Leader)
+├── experiments/                 ← how the experiments are set up
+├── data/                        ← CSV results (Leader)
+├── analysis/                    ← chart script (Leader)
+├── figures/                     ← charts for the report (Leader)
+├── report/sections/             ← each member uploads their finished section
+├── slides/                      ← slide deck (M2)
+└── docs/                        ← plan + task sheets
 ```
 
 ---
 
-## 6. Timeline (6 days: Thu 10 Dec → Wed 16 Dec)
+## 6. Timeline (Thu 10 Dec → Wed 16 Dec)
 
-| Date | Leader (code) | Members (report) | Checkpoint |
-|---|---|---|---|
-| **Thu 10 Dec** | Get lecturer approval · create GitHub repo · invite members · share plan | Accept repo invite · install NetLogo 7.0.4 · read spec + plan · start reading sources | Kick-off meeting (30 min) |
-| **Fri 11 Dec** | Roads environment + car agents working (phantom jams visible) | M2: Intro + Related Work draft · M3: (b) draft outline · M4: learn BehaviorSpace + chart tool | — |
-| **Sat 12 Dec** | Traffic lights + 3 policies + metrics + plots · **Model v1 to team (evening)** | Everyone: play with Model v1, note behaviour/screenshots · M2: (a) draft | Meeting: model v1 review |
-| **Sun 13 Dec** | BehaviorSpace experiments set up · chart script · **code walkthrough for team (1 hr)** | Each member runs their share of experiments, commits CSVs · M3: Experimental Design | Code walkthrough |
-| **Mon 14 Dec** | Bug fixes · demo intervention buttons · README · Implementation section | M4: charts + (c) · M3: (d) · M2: finish (a) + refs · everyone: slides for own slot | All section drafts in repo by 11:59 pm |
-| **Tue 15 Dec** | Compile + edit report · freeze code (tag `v1.0`) | Proofread · **live-tweak drills** · 2 full demo rehearsals (timed, 15 min) | Final rehearsal |
-| **Wed 16 Dec** | Submit report + code | Present & defend | **SUBMISSION + DEMO** |
+| Date | Leader | M2 (writer) | M3 (model describer) | M4 (results) |
+|---|---|---|---|---|
+| **Thu 10** | Approval email · invite members · share task sheets · create the Google Doc | Read plan · start sources | Install NetLogo · read Info tab · try the model | Install NetLogo · read Info tab + experiments guide |
+| **Fri 11** | Run all experiments · make charts → send to M4 | Introduction + Related Work | Screenshots · (b) Environment | Play with gridlock + light methods |
+| **Sat 12** | **Code walkthrough (1 hr, recorded)** · Experimental Design | References | (a) Conceptual Model | (c) Emergence |
+| **Sun 13** | Implementation + Appendix | Abstract + Conclusion | Limitations | (d) Governance + results table |
+|  | **All sections in the Google Doc + uploaded to GitHub by 11:59 pm** | | | |
+| **Mon 14** | Compile + format report · Rehearsal 1 | Build slide deck · Rehearsal 1 | Slides to M2 · Rehearsal 1 | Slides to M2 · Rehearsal 1 |
+| **Tue 15** | Final PDF · Rehearsal 2 + live-tweak drill | Proofread · Rehearsal 2 | Rehearsal 2 | Rehearsal 2 |
+| **Wed 16** | **Submit + demo** | Demo | Demo | Demo |
 
-**Daily:** 10-minute check-in in the group chat each night: what's done, what's blocked.
+**Daily:** a 10-minute check-in in the group chat each night: what's done, what's blocked.
 
 ---
 
 ## 7. Remaining open items
 
-1. Lecturer approval of the topic (Leader, today).
-2. Member names to fill into the task files.
-3. Charts: Leader provides a Python script (`analysis/`); Excel is the fallback if Python isn't set up on M4's laptop.
-4. Coordinated (communicating) light policy: core feature if time allows by Sat 12 Dec, otherwise drop and compare fixed vs. adaptive only.
+1. Lecturer approval of the topic (Leader).
+2. Member names in the task sheets.
+3. Chart script (`analysis/`) — Leader, Fri 11 Dec.

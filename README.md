@@ -6,10 +6,10 @@ ISP623 Autonomous Agents · Group Project (30%) · Due **Wednesday, 16 Dec 2026*
 
 | Member | Role |
 |---|---|
-| M1 (Leader) | Sole developer, project manager, final editor |
-| M2 | Report: Introduction, Related Work, (a) Conceptual Model, references |
-| M3 | Report: (b) Environment, Experimental Design, (d) Governance, Limitations |
-| M4 | Report: charts, (c) Emergence Analysis, Conclusion, formatting |
+| M1 (Leader) | Model, experiments, charts, final report editing |
+| M2 | Introduction, Related Work, Abstract, Conclusion, references, slide deck |
+| M3 | (a) Conceptual Model, (b) Environment, Limitations, screenshots |
+| M4 | (c) Emergence Analysis, (d) Governance Evaluation, results table |
 
 Full plan: [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) · Task sheets: [`docs/tasks/`](docs/tasks/)
 
@@ -53,17 +53,13 @@ docs/             Project plan and task sheets
 
 ## How to contribute (for report writers)
 
-Using **GitHub Desktop** is the easiest way:
+No software needed:
 
-1. **File → Clone repository** → choose `traffic-abms`.
-2. Before you start working: click **Fetch origin → Pull**.
-3. Write your section in `report/sections/` (e.g., `01_intro_related_work.md`).
-4. When you finish a chunk: write a short summary (e.g., `Add related work on Nagel-Schreckenberg`) → **Commit to main** → **Push origin**.
-5. Commit **small and often**, at least once a day. Your commit history counts towards the marks.
+1. Write your section in the shared Google Doc.
+2. When it's finished, open this repo on github.com → `report/sections/` → **Add file → Upload files**.
+3. Upload your section (.docx or .md) and write a short message, e.g. `Add introduction` → **Commit changes**.
 
-Rules:
-- Only edit your own files. Don't edit `model/traffic.nlogox`; tell the Leader about bugs in the group chat.
-- If GitHub Desktop says there is a conflict, stop and message the Leader.
+Do this once per finished section; your commits count towards the marks. Don't edit `model/traffic.nlogox`; tell the Leader about bugs in the group chat.
 
 ## Credits
 

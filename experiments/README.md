@@ -7,10 +7,12 @@ All experiments are saved inside `model/traffic.nlogox`. Every condition is repe
 | Experiment | Runs | Who | Output file |
 |---|---|---|---|
 | `E1_density_x_policy` | 40 car counts × 3 policies × 50 = **6,000** | Leader | `data/E1_density_x_policy.csv` |
-| `E2_slowdown_x_policy` | 6 `random-braking` × 3 policies × 50 = **900** | M2 | `data/E2_slowdown_x_policy.csv` |
-| `E3_driver_mix_x_policy` | 5 `percent-aggressive` × 3 policies × 50 = **750** | M3 | `data/E3_driver_mix_x_policy.csv` |
-| `E4_timeseries_by_policy` | 3 policies × 50 = **150** (metrics every 10 ticks) | M4 | `data/E4_timeseries_by_policy.csv` |
+| `E2_slowdown_x_policy` | 6 `random-braking` × 3 policies × 50 = **900** | Leader | `data/E2_slowdown_x_policy.csv` |
+| `E3_driver_mix_x_policy` | 5 `percent-aggressive` × 3 policies × 50 = **750** | Leader | `data/E3_driver_mix_x_policy.csv` |
+| `E4_timeseries_by_policy` | 3 policies × 50 = **150** (metrics every 10 ticks) | Leader | `data/E4_timeseries_by_policy.csv` |
 | `TEST_quick` | 12 (smoke test, 400 ticks) | anyone | not committed |
+
+The Leader runs all four headless (about 12 minutes in total), so members don't need to learn BehaviorSpace. Members only need the charts in `figures/`.
 
 Rough run times on the Leader's laptop (6 threads): 540 runs ≈ 42 s, so E1 takes ≈ 8 min and the others take 1–2 min each.
 
