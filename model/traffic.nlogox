@@ -904,7 +904,44 @@ ROADS are one-way: follow the white arrows (horizontal roads go right, vertical 
       </pen>
     </plot>
   </widgets>
-  <info>## WHAT IS IT? (in one minute)
+  <info>
+
+## ODD OVERVIEW
+
+### Purpose
+
+The model demonstrates how traffic congestion and gridlock emerge from individual car decisions. It compares three traffic light policies (fixed, adaptive and coordinated) as a governance mechanism.
+
+### Entities and state variables
+
+- Cars: driver-type (cautious, normal or aggressive), speed, max-speed, accel, decel, safe-gap, brake-factor, wait-time, crossings and broken-down?.
+- Traffic lights: one agent per junction, with green-dir, yellow?, phase-timer, queue-ew, queue-ns, downstream-ew and downstream-ns.
+- Road patches: road?, intersection? and road-dir.
+
+### Scales
+
+The default world consists of 45 x 45 patches, forming a 3 x 3 grid city with 15-cell roads. Roads are one-way and wrap around the world boundaries. Each tick represents one time step. Experimental runs last 1,000 ticks, with the first 200 ticks excluded as warm-up.
+
+### Process overview and scheduling
+
+Each tick follows this sequence:
+
+1. update-lights: traffic lights sense queues, exchange messages under the coordinated policy and decide whether to switch.
+2. move-cars: cars perform their sense-think-act cycle in a random order.
+3. update-incidents: breakdown durations are updated and affected cars recover.
+4. update-metrics: traffic performance measures are updated.
+5. update-labels and tick: labels are updated and simulation time advances.
+
+### Design concepts
+
+- Emergence: congestion and gridlock emerge from local agent interactions.
+- Sensing: cars observe up to five cells ahead, while traffic lights use three-cell detectors and incoming road information.
+- Interaction: cars interact through available gaps, while coordinated traffic lights exchange messages with upstream traffic lights.
+- Stochasticity: random braking, up to +/-10% variation in top speed and random agent update order.
+- Observation: average speed, throughput, delay and gridlock are recorded.
+
+
+## WHAT IS IT? (in one minute)
 
 A small city full of cars. Every car is a simple "robot driver" that only looks at the road just in front of it and decides: speed up, or brake?
 
