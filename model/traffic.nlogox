@@ -1496,5 +1496,78 @@ repeat 300 [ go ]</previewCommands>
         </enumeratedValueSet>
       </constants>
     </experiment>
+    <experiment name="E5_maxgreen_x_policy" repetitions="50" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="1000">
+      <setup>setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>density</metric>
+        <metric>count cars</metric>
+        <metric>mean-speed-post</metric>
+        <metric>mean-throughput-post</metric>
+        <metric>mean-stopped-post</metric>
+        <metric>delay-per-crossing</metric>
+        <metric>gridlocked?</metric>
+        <metric>gridlock-tick</metric>
+        <metric>total-switches</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="city-size">
+          <value value="3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="road-length">
+          <value value="15"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="number-of-cars">
+          <value value="80"></value>
+          <value value="100"></value>
+          <value value="120"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="random-braking">
+          <value value="0.1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="percent-aggressive">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="percent-cautious">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="traffic-light-method">
+          <value value="&quot;adaptive&quot;"></value>
+          <value value="&quot;coordinated&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="fixed-green-time">
+          <value value="30"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="smart-min-green">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="smart-max-green">
+          <value value="20"></value>
+          <value value="30"></value>
+          <value value="60"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="rush-hour-size">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="breakdown-time">
+          <value value="150"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="same-run-again?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="replay-seed">
+          <value value="42"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="animation-speed">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="show-queue-numbers?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="colour-cars-by">
+          <value value="&quot;speed&quot;"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
   </experiments>
 </model>
