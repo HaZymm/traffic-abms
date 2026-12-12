@@ -69,4 +69,9 @@ slides/           presentation slides
 
 [13] M. Kolat, B. Kővári, T. Bécsi, and S. Aradi, "Multi-agent reinforcement learning for traffic signal control: A cooperative approach," Sustainability, vol. 15, no. 4, Art. no. 3479, 2023, doi: 10.3390/su15043479. [Online]. Available: https://www.mdpi.com/2071-1050/15/4/3479
 
+Other sources used in the model:
+
+- U. Wilensky, NetLogo, Center for Connected Learning and Computer-Based Modeling, Northwestern University, Evanston, IL, 1999. [Online]. Available: http://ccl.northwestern.edu/netlogo/
+- K. Nagel and M. Schreckenberg, "A cellular automaton model for freeway traffic," J. Phys. I France, vol. 2, no. 12, pp. 2221–2229, 1992, doi: 10.1051/jp1:1992277. Our random braking rule comes from this model.
+
 The NetLogo Models Library Traffic Grid model was used as conceptual inspiration only; all code in this repository is our own.
