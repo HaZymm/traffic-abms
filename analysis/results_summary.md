@@ -36,7 +36,7 @@
 
 ## E1: mean speed and throughput at selected car counts
 
-| Cars | Policy | Speed (% of top) | Throughput | Stopped (%) |
+| Cars | Policy | Speed (% of max) | Throughput | Stopped (%) |
 | --- | --- | --- | --- | --- |
 | 20 | Fixed | 41.0 ± 1.3 | 0.061 ± 0.002 | 30.9 ± 1.4 |
 | 20 | Adaptive | 45.8 ± 0.8 | 0.068 ± 0.001 | 17.5 ± 0.4 |
@@ -54,7 +54,7 @@
 | 140 | Adaptive | 1.1 ± 0.4 | 0.012 ± 0.004 | 96.8 ± 1.0 |
 | 140 | Coordinated | 1.0 ± 0.3 | 0.010 ± 0.003 | 97.2 ± 0.9 |
 
-## E2: mean speed (% of top) by random braking, 80 cars
+## E2: mean speed (% of max) by random braking, 80 cars
 
 | Random braking | Fixed | Adaptive | Coordinated |
 | --- | --- | --- | --- |
@@ -67,7 +67,7 @@
 
 ## E3: driver mix, 80 cars
 
-| Aggressive (%) | Policy | Speed (% of top) | Delay, non-gridlocked (ticks) |
+| Aggressive (%) | Policy | Speed (% of max) | Delay, non-gridlocked (ticks) |
 | --- | --- | --- | --- |
 | 0 | Fixed | 25.2 ± 0.4 | 32.13 ± 0.89 |
 | 0 | Adaptive | 24.1 ± 0.3 | 32.24 ± 0.83 |
@@ -85,10 +85,35 @@
 | 80 | Adaptive | 35.3 ± 0.4 | 18.11 ± 0.42 |
 | 80 | Coordinated | 35.4 ± 0.4 | 18.01 ± 0.40 |
 
-## E4: average speed (% of top), 110 cars
+## E4: average speed (% of max), 110 cars
 
 | Policy | Tick 200 | Tick 500 | Tick 1000 |
 | --- | --- | --- | --- |
 | Fixed | 10.6 ± 0.9 | 9.3 ± 1.1 | 8.6 ± 1.1 |
 | Adaptive | 8.4 ± 1.0 | 8.3 ± 1.1 | 8.4 ± 1.0 |
 | Coordinated | 8.0 ± 1.0 | 7.7 ± 1.2 | 6.7 ± 0.9 |
+
+## E5: maximum green time, sensor-based policies
+
+Delay uses runs without gridlock only. The fixed policy has no maximum green time; compare with E1 above.
+
+| Cars | Policy | Max green (ticks) | Gridlocked | Delay (ticks) | Speed (% of max) |
+| --- | --- | --- | --- | --- | --- |
+| 80 | Adaptive | 20 | 0% | 34.9 ± 1.2 (n=50) | 21.7 ± 0.4 |
+| 80 | Adaptive | 30 | 0% | 34.3 ± 1.3 (n=50) | 22.2 ± 0.5 |
+| 80 | Adaptive | 60 | 0% | 40.7 ± 1.7 (n=50) | 20.2 ± 0.5 |
+| 80 | Coordinated | 20 | 0% | 34.5 ± 1.3 (n=50) | 21.9 ± 0.5 |
+| 80 | Coordinated | 30 | 0% | 34.8 ± 1.5 (n=50) | 22.0 ± 0.5 |
+| 80 | Coordinated | 60 | 0% | 40.0 ± 2.1 (n=50) | 20.6 ± 0.6 |
+| 100 | Adaptive | 20 | 0% | 67.6 ± 4.0 (n=50) | 14.4 ± 0.5 |
+| 100 | Adaptive | 30 | 0% | 80.9 ± 20.3 (n=50) | 13.8 ± 0.6 |
+| 100 | Adaptive | 60 | 2% | 98.5 ± 9.8 (n=49) | 11.4 ± 0.7 |
+| 100 | Coordinated | 20 | 0% | 70.4 ± 6.8 (n=50) | 14.2 ± 0.6 |
+| 100 | Coordinated | 30 | 0% | 81.7 ± 10.7 (n=50) | 13.2 ± 0.7 |
+| 100 | Coordinated | 60 | 2% | 86.7 ± 4.1 (n=49) | 12.0 ± 0.6 |
+| 120 | Adaptive | 20 | 22% | 180.7 ± 26.8 (n=39) | 6.1 ± 0.8 |
+| 120 | Adaptive | 30 | 26% | 237.8 ± 53.4 (n=37) | 5.2 ± 0.8 |
+| 120 | Adaptive | 60 | 32% | 244.0 ± 30.2 (n=34) | 4.5 ± 0.7 |
+| 120 | Coordinated | 20 | 28% | 175.6 ± 22.2 (n=36) | 5.8 ± 0.9 |
+| 120 | Coordinated | 30 | 18% | 205.9 ± 34.6 (n=41) | 5.8 ± 0.8 |
+| 120 | Coordinated | 60 | 28% | 228.4 ± 26.8 (n=36) | 4.8 ± 0.7 |

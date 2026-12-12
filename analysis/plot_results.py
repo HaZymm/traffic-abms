@@ -3,8 +3,8 @@
 Run from the traffic-abms folder:
     python analysis/plot_results.py
 
-Reads   data/E1..E4 *.csv   (BehaviorSpace table output)
-Writes  figures/fig3..fig8 *.png   and   analysis/results_summary.md
+Reads   data/E1..E5 *.csv   (BehaviorSpace table output)
+Writes  figures/fig3..fig9 *.png   and   analysis/results_summary.md
 """
 import csv
 from collections import defaultdict
@@ -28,6 +28,10 @@ LABEL = {"fixed": "Fixed", "adaptive": "Adaptive", "coordinated": "Coordinated"}
 COLOR = {"fixed": "#257de0", "adaptive": "#f47230", "coordinated": "#00b894"}
 STYLE = {"fixed": "-", "adaptive": "--", "coordinated": ":"}
 MARKER = {"fixed": "o", "adaptive": "s", "coordinated": "^"}
+
+# Average speed is in cells per tick; 1 cell per tick is the fastest any car can go,
+# so speed x 100 = percentage of that maximum.
+SPEED_LABEL = "Average speed (% of maximum speed)"
 
 TEXT = "#191919"
 MUTED = "#666666"
@@ -201,7 +205,7 @@ def fig5_braking(e2):
         xs, m, h, _ = g[pol]
         line_with_band(ax, xs, m * 100, h * 100, pol)
         ends.append((pol, m[-1] * 100, xs[-1]))
-    finish(ax, "Random braking probability", "Average speed (% of top speed)",
+    finish(ax, "Random braking probability", SPEED_LABEL,
            "More random braking lowers average speed (80 cars)")
     ax.legend(loc="upper right")
     save(fig, "fig5_speed_vs_random_braking.png")
@@ -218,7 +222,7 @@ def fig6_driver_mix(e3):
         line_with_band(a1, xs, m * 100, h * 100, pol)
         xs, m, h, _ = gd[pol]
         line_with_band(a2, xs, m, h, pol)
-    finish(a1, "Aggressive drivers (%)", "Average speed (% of top speed)", "Average speed")
+    finish(a1, "Aggressive drivers (%)", SPEED_LABEL, "Average speed")
     finish(a2, "Aggressive drivers (%)", "Delay (ticks per crossing)", "Delay (runs without gridlock)")
     a1.legend(loc="best")
     fig.suptitle("Effect of driver mix (80 cars, no cautious drivers)", x=0.02, ha="left",
@@ -246,7 +250,7 @@ def fig7_timeseries(e4):
     ax.axvspan(0, 200, color="#f3f3f3", zorder=0)
     ax.text(100, 0.97, "warm-up", transform=ax.get_xaxis_transform(), ha="center",
             va="top", fontsize=9, color=MUTED)
-    finish(ax, "Tick", "Average speed (% of top speed)",
+    finish(ax, "Tick", SPEED_LABEL,
            "Average speed over time near the tipping point (110 cars)")
     ax.set_ylim(bottom=0)
     ax.legend(loc="upper right")
@@ -281,12 +285,64 @@ def fig8_delay_bars(e1, counts=(20, 40, 60, 80, 100)):
     return res
 
 
+def fig9_max_green(e5, e1):
+    """E5: does a shorter maximum green time help the sensor-based policies in heavy traffic?
+    Three panels: delay at 80 and 100 cars, and gridlock at 120 cars, against smart-max-green.
+    The fixed policy from E1 at the same number of cars is drawn as a grey reference line."""
+    pols = ["adaptive", "coordinated"]
+    greens = sorted({num(r["smart-max-green"]) for r in e5})
+    shift = {"adaptive": -0.8, "coordinated": 0.8}   # small side shift so error bars don't overlap
+    fig, axes = plt.subplots(1, 3, figsize=(10, 3.6))
+    res = {}
+    panels = [(80, "delay"), (100, "delay"), (120, "gridlock")]
+    for ax, (cars, kind) in zip(axes, panels):
+        for pol in pols:
+            ms, los, his = [], [], []
+            for g in greens:
+                rs = [r for r in e5 if r["traffic-light-method"] == pol
+                      and num(r["number-of-cars"]) == cars and num(r["smart-max-green"]) == g]
+                if kind == "delay":
+                    m, h, n = mean_ci([num(r["delay-per-crossing"]) for r in rs
+                                       if not is_true(r["gridlocked?"])])
+                    ms.append(m); los.append(h); his.append(h)
+                else:
+                    p, lo, hi = wilson(sum(is_true(r["gridlocked?"]) for r in rs), len(rs))
+                    ms.append(p * 100); los.append((p - lo) * 100); his.append((hi - p) * 100)
+            xs = np.array(greens) + shift[pol]
+            ax.errorbar(xs, ms, yerr=[los, his], fmt=STYLE[pol], color=COLOR[pol], marker=MARKER[pol],
+                        markersize=6, linewidth=2, elinewidth=1, capsize=3, label=LABEL[pol])
+            res[(cars, kind, pol)] = ms
+        # fixed policy reference from E1 (it has no maximum green time)
+        rs = [r for r in e1 if r["traffic-light-method"] == "fixed" and num(r["number-of-cars"]) == cars]
+        if kind == "delay":
+            ref = mean_ci([num(r["delay-per-crossing"]) for r in rs if not is_true(r["gridlocked?"])])[0]
+            ylabel, title = "Delay (ticks per crossing)", f"Delay at {cars} cars"
+        else:
+            ref = wilson(sum(is_true(r["gridlocked?"]) for r in rs), len(rs))[0] * 100
+            ylabel, title = "Runs that reached gridlock (%)", f"Gridlock at {cars} cars"
+        ax.axhline(ref, color=MUTED, linewidth=1.2, linestyle=(0, (4, 3)), zorder=0,
+                   label="Fixed policy (E1, no maximum green time)")
+        finish(ax, "Maximum green time (ticks)", ylabel, title)
+        ax.set_xticks(greens, [f"{g:.0f}" for g in greens])
+        ax.set_xlim(greens[0] - 6, greens[-1] + 6)
+        lo, hi = ax.get_ylim()
+        ax.set_ylim(0 if kind == "gridlock" else lo, hi * 1.08)
+        res[(cars, kind, "fixed")] = ref
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.02))
+    fig.suptitle("Shorter maximum green times for the sensor-based policies (E5)", x=0.02,
+                 ha="left", fontweight="bold", color=TEXT)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    save(fig, "fig9_max_green_time.png")
+    return res
+
+
 # ---------------------------------------------------------------- summary
 def fmt(m, h, d=2):
     return f"{m:.{d}f} ± {h:.{d}f}"
 
 
-def write_summary(e1, g3, grid, g5, g6, ts, bars):
+def write_summary(e1, g3, grid, g5, g6, ts, bars, e5):
     L = ["# Results summary (50 runs per condition, mean ± 95% CI)", ""]
 
     L += ["## E1: peak flow and tipping point", "",
@@ -320,7 +376,7 @@ def write_summary(e1, g3, grid, g5, g6, ts, bars):
         L.append(f"| {c} | " + " | ".join(cells) + f" | {ra:+.0f}% | {rc:+.0f}% |")
 
     L += ["", "## E1: mean speed and throughput at selected car counts", "",
-          "| Cars | Policy | Speed (% of top) | Throughput | Stopped (%) |", "| --- | --- | --- | --- | --- |"]
+          "| Cars | Policy | Speed (% of max) | Throughput | Stopped (%) |", "| --- | --- | --- | --- | --- |"]
     gs = group(e1, "number-of-cars", "mean-speed-post")
     gst = group(e1, "number-of-cars", "mean-stopped-post")
     for c in (20, 60, 100, 120, 140):
@@ -332,20 +388,20 @@ def write_summary(e1, g3, grid, g5, g6, ts, bars):
             L.append(f"| {c} | {LABEL[p]} | {fmt(gs[p][1][k]*100, gs[p][2][k]*100, 1)} | "
                      f"{fmt(g3[p][1][k], g3[p][2][k], 3)} | {fmt(gst[p][1][k], gst[p][2][k], 1)} |")
 
-    L += ["", "## E2: mean speed (% of top) by random braking, 80 cars", "",
+    L += ["", "## E2: mean speed (% of max) by random braking, 80 cars", "",
           "| Random braking | " + " | ".join(LABEL[p] for p in POLICIES) + " |", "| --- | --- | --- | --- |"]
     for k, x in enumerate(g5["fixed"][0]):
         L.append(f"| {x:.1f} | " + " | ".join(fmt(g5[p][1][k]*100, g5[p][2][k]*100, 1) for p in POLICIES) + " |")
 
     gs3, gd3 = g6
     L += ["", "## E3: driver mix, 80 cars", "",
-          "| Aggressive (%) | Policy | Speed (% of top) | Delay, non-gridlocked (ticks) |", "| --- | --- | --- | --- |"]
+          "| Aggressive (%) | Policy | Speed (% of max) | Delay, non-gridlocked (ticks) |", "| --- | --- | --- | --- |"]
     for k, x in enumerate(gs3["fixed"][0]):
         for p in POLICIES:
             L.append(f"| {x:.0f} | {LABEL[p]} | {fmt(gs3[p][1][k]*100, gs3[p][2][k]*100, 1)} | "
                      f"{fmt(gd3[p][1][k], gd3[p][2][k])} |")
 
-    L += ["", "## E4: average speed (% of top), 110 cars", "",
+    L += ["", "## E4: average speed (% of max), 110 cars", "",
           "| Policy | Tick 200 | Tick 500 | Tick 1000 |", "| --- | --- | --- | --- |"]
     for p in POLICIES:
         xs, m, h = ts[p]
@@ -354,6 +410,21 @@ def write_summary(e1, g3, grid, g5, g6, ts, bars):
             k = int(np.where(xs == t)[0][0]) if t in xs else -1
             cells.append(fmt(m[k], h[k], 1))
         L.append(f"| {LABEL[p]} | " + " | ".join(cells) + " |")
+
+    L += ["", "## E5: maximum green time, sensor-based policies", "",
+          "Delay uses runs without gridlock only. The fixed policy has no maximum green time; "
+          "compare with E1 above.", "",
+          "| Cars | Policy | Max green (ticks) | Gridlocked | Delay (ticks) | Speed (% of max) |",
+          "| --- | --- | --- | --- | --- | --- |"]
+    keys = sorted({(int(num(r["number-of-cars"])), r["traffic-light-method"], int(num(r["smart-max-green"])))
+                   for r in e5}, key=lambda k: (k[0], POLICIES.index(k[1]), k[2]))
+    for cars, pol, g in keys:
+        rs = [r for r in e5 if int(num(r["number-of-cars"])) == cars and r["traffic-light-method"] == pol
+              and int(num(r["smart-max-green"])) == g]
+        k = sum(is_true(r["gridlocked?"]) for r in rs)
+        m, h, n = mean_ci([num(r["delay-per-crossing"]) for r in rs if not is_true(r["gridlocked?"])])
+        sm, sh, _ = mean_ci([num(r["mean-speed-post"]) * 100 for r in rs])
+        L.append(f"| {cars} | {LABEL[pol]} | {g} | {k / len(rs) * 100:.0f}% | {fmt(m, h, 1)} (n={n}) | {fmt(sm, sh, 1)} |")
 
     (ROOT / "analysis" / "results_summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("saved analysis/results_summary.md")
@@ -364,14 +435,16 @@ def main():
     e2 = read_table("E2_slowdown_x_policy")
     e3 = read_table("E3_driver_mix_x_policy")
     e4 = read_table("E4_timeseries_by_policy")
-    print("rows:", len(e1), len(e2), len(e3), len(e4))
+    e5 = read_table("E5_maxgreen_x_policy")
+    print("rows:", len(e1), len(e2), len(e3), len(e4), len(e5))
     g3 = fig3_throughput(e1)
     grid = fig4_gridlock(e1)
     g5 = fig5_braking(e2)
     g6 = fig6_driver_mix(e3)
     ts = fig7_timeseries(e4)
     bars = fig8_delay_bars(e1)
-    write_summary(e1, g3, grid, g5, g6, ts, bars)
+    fig9_max_green(e5, e1)
+    write_summary(e1, g3, grid, g5, g6, ts, bars, e5)
 
 
 if __name__ == "__main__":
